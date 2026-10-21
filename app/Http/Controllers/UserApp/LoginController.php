@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\UserApp;
 
+use App\Models\User;
 use App\Models\Point;
 use App\Models\Saldo;
 use App\Models\TukarPoin;
@@ -13,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
@@ -96,5 +98,33 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect('/');
+    }
+
+    public function forgotPasswordDirect(Request $request)
+    {
+        $request->validate([
+            'username'     => ['required', 'string'],
+            'email'        => ['required', 'email'],
+            'new_password' => ['required', 'string', 'min:6'],
+        ], [
+            'username.required'     => 'Username wajib diisi.',
+            'email.required'        => 'Email wajib diisi.',
+            'email.email'           => 'Format email tidak valid.',
+            'new_password.required' => 'Password baru wajib diisi.',
+            'new_password.min'      => 'Password baru minimal 6 karakter.',
+        ]);
+
+        $user = User::where('username', $request->username)
+                    ->where('email', $request->email)
+                    ->first();
+
+        if (!$user) {
+            return back()->with('loginError', 'Data akun tidak ditemukan. Pastikan username dan email sesuai saat pendaftaran.');
+        }
+
+        $user->password = Hash::make($request->new_password);
+        $user->save();
+
+        return redirect()->route('login')->with('success', 'Password berhasil diperbarui! Silakan masuk dengan kata sandi baru Anda.');
     }
 }

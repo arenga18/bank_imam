@@ -155,6 +155,91 @@
                                value="{{ $bsu_name ?? 'Bank Sampah Unit Induk' }}" disabled>
                     </div>
 
+                    {{-- ======================== SECTION GANTI PASSWORD ======================== --}}
+                    @php
+                        $hasPasswordError = $errors->has('current_password') || $errors->has('new_password');
+                    @endphp
+                    <div class="pt-2">
+                        <div class="d-flex align-items-center justify-content-between p-3 rounded-4"
+                             style="background: #f8fafc; border: 1.5px dashed #cbd5e1; cursor: pointer; transition: all 0.2s;"
+                             data-bs-toggle="collapse" data-bs-target="#collapsePassword" aria-expanded="{{ $hasPasswordError ? 'true' : 'false' }}"
+                             id="triggerCollapsePassword">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:34px; height:34px; background:#dcfce7; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#15803d;">
+                                    <i class="bi bi-shield-lock-fill" style="font-size:16px;"></i>
+                                </div>
+                                <div>
+                                    <h6 class="m-0 fw-bold" style="font-size:13px; color:#1e293b;">Ganti Password</h6>
+                                    <span class="text-muted" style="font-size:11px;">Ketuk untuk ubah kata sandi (opsional)</span>
+                                </div>
+                            </div>
+                            <i class="bi bi-chevron-down text-muted" id="iconChevronPassword" style="transition: transform 0.25s ease;"></i>
+                        </div>
+
+                        <div class="collapse {{ $hasPasswordError ? 'show' : '' }} mt-3" id="collapsePassword">
+                            <div class="p-3 rounded-4" style="background:#f8fafc; border:1px solid #e2e8f0;">
+                                <div class="d-flex flex-column gap-3">
+                                    {{-- Kata Sandi Saat Ini --}}
+                                    <div>
+                                        <label for="current_password" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
+                                            <i class="bi bi-key text-muted me-1"></i> Kata Sandi Saat Ini
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="password" id="current_password" name="current_password"
+                                                   class="form-control py-2 px-3 @error('current_password') is-invalid @enderror"
+                                                   placeholder="Masukkan kata sandi lama"
+                                                   style="font-size:13px; border:1.5px solid #e2e8f0; border-right:none; border-radius:10px 0 0 10px; color:#1a1a2e; background:#fff;">
+                                            <button class="btn bg-white" type="button" onclick="togglePassVisibility('current_password', this)"
+                                                    style="border:1.5px solid #e2e8f0; border-left:none; border-radius:0 10px 10px 0; color:#64748b;">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        @error('current_password')
+                                            <small class="text-danger mt-1 d-block" style="font-size:11px;">{{ $message }}</small>
+                                        @enderror
+                                    </div>
+
+                                    {{-- Kata Sandi Baru --}}
+                                    <div>
+                                        <label for="new_password" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
+                                            <i class="bi bi-lock text-success me-1"></i> Kata Sandi Baru
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="password" id="new_password" name="new_password"
+                                                   class="form-control py-2 px-3 @error('new_password') is-invalid @enderror"
+                                                   placeholder="Minimal 6 karakter" minlength="6"
+                                                   style="font-size:13px; border:1.5px solid #e2e8f0; border-right:none; border-radius:10px 0 0 10px; color:#1a1a2e; background:#fff;">
+                                            <button class="btn bg-white" type="button" onclick="togglePassVisibility('new_password', this)"
+                                                    style="border:1.5px solid #e2e8f0; border-left:none; border-radius:0 10px 10px 0; color:#64748b;">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        @error('new_password')
+                                            <small class="text-danger mt-1 d-block" style="font-size:11px;">{{ $message }}</small>
+                                        @enderror
+                                    </div>
+
+                                    {{-- Konfirmasi Kata Sandi Baru --}}
+                                    <div>
+                                        <label for="new_password_confirmation" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
+                                            <i class="bi bi-shield-check text-success me-1"></i> Konfirmasi Kata Sandi Baru
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="password" id="new_password_confirmation" name="new_password_confirmation"
+                                                   class="form-control py-2 px-3"
+                                                   placeholder="Ketik ulang kata sandi baru" minlength="6"
+                                                   style="font-size:13px; border:1.5px solid #e2e8f0; border-right:none; border-radius:10px 0 0 10px; color:#1a1a2e; background:#fff;">
+                                            <button class="btn bg-white" type="button" onclick="togglePassVisibility('new_password_confirmation', this)"
+                                                    style="border:1.5px solid #e2e8f0; border-left:none; border-radius:0 10px 10px 0; color:#64748b;">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- Submit Button --}}
                     <div class="mt-3">
                         <button type="submit" class="btn btn-primary-custom w-100 py-3 rounded-pill fw-bold text-center"
@@ -172,7 +257,33 @@
 
 @section('scripts')
 <script>
+// Fungsi global buka/tutup password (Show/Hide)
+window.togglePassVisibility = function(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+
+    const icon = btn.querySelector('i') || btn;
+    const isPassword = input.type === 'password' || input.getAttribute('type') === 'password';
+
+    if (isPassword) {
+        input.type = 'text';
+        input.setAttribute('type', 'text');
+        if (icon) {
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        }
+    } else {
+        input.type = 'password';
+        input.setAttribute('type', 'password');
+        if (icon) {
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    }
+};
+
 document.addEventListener('DOMContentLoaded', function() {
+    // Upload Foto Profil
     const uploadBtn = document.getElementById('uploadButton');
     const fileInput = document.getElementById('picture');
     const profileImg = document.getElementById('profileImage');
@@ -200,6 +311,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 reader.readAsDataURL(file);
             }
         });
+    }
+
+    // Collapse Chevron Rotation
+    const collapsePass = document.getElementById('collapsePassword');
+    const chevronIcon = document.getElementById('iconChevronPassword');
+    if (collapsePass && chevronIcon) {
+        collapsePass.addEventListener('show.bs.collapse', function () {
+            chevronIcon.style.transform = 'rotate(180deg)';
+        });
+        collapsePass.addEventListener('hide.bs.collapse', function () {
+            chevronIcon.style.transform = 'rotate(0deg)';
+        });
+        if (collapsePass.classList.contains('show')) {
+            chevronIcon.style.transform = 'rotate(180deg)';
+        }
     }
 });
 </script>

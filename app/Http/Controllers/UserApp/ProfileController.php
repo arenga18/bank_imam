@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
@@ -34,12 +35,17 @@ class ProfileController extends Controller
             'phone_number' => ['nullable', 'string', 'max:20'],
             'address'      => ['nullable', 'string', 'max:500'],
             'picture'      => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'], // Max 5MB
+            'current_password' => ['nullable', 'required_with:new_password'],
+            'new_password'     => ['nullable', 'string', 'min:6', 'confirmed'],
         ], [
             'username.unique' => 'Username ini sudah digunakan oleh nasabah lain.',
             'email.unique'    => 'Email ini sudah terdaftar di sistem.',
             'picture.image'   => 'Berkas yang diunggah harus berupa gambar.',
             'picture.mimes'   => 'Format foto yang diperbolehkan hanya JPG, JPEG, PNG, dan WEBP.',
             'picture.max'     => 'Ukuran foto maksimal 5 MB.',
+            'current_password.required_with' => 'Kata sandi saat ini wajib diisi jika ingin mengganti kata sandi.',
+            'new_password.min'               => 'Kata sandi baru minimal 6 karakter.',
+            'new_password.confirmed'         => 'Konfirmasi kata sandi baru tidak sesuai.',
         ]);
 
         $user->username = $request->input('username') ?? $user->username;
@@ -115,8 +121,24 @@ class ProfileController extends Controller
             $user->picture = $dataUri;
         }
 
+        // Handle Update Password
+        $passwordChanged = false;
+        if ($request->filled('new_password')) {
+            if (!Hash::check($request->current_password, $user->password)) {
+                return redirect()->back()
+                    ->withErrors(['current_password' => 'Kata sandi saat ini yang Anda masukkan salah.'])
+                    ->withInput();
+            }
+            $user->password = Hash::make($request->new_password);
+            $passwordChanged = true;
+        }
+
         $user->save();
 
-        return redirect()->back()->with('success', 'Profil dan foto berhasil diperbarui!');
+        $successMsg = $passwordChanged
+            ? 'Profil dan kata sandi berhasil diperbarui!'
+            : 'Profil dan foto berhasil diperbarui!';
+
+        return redirect()->back()->with('success', $successMsg);
     }
 }

@@ -35,6 +35,11 @@ Route::middleware(['guest'])->group(function () {
     Route::post('/login', [LoginController::class, 'store'])->name('store')->middleware('throttle:5,1');
     Route::get('/register', [RegisterController::class, 'index'])->name('indexRegister');
     Route::post('/register', [RegisterController::class, 'store'])->name('storeUser');
+    // Forgot Password
+    Route::get('/forgot-password-direct', function () {
+        return redirect()->route('login');
+    });
+    Route::post('/forgot-password-direct', [LoginController::class, 'forgotPasswordDirect'])->name('forgotPasswordDirect');
 });
 
 Route::middleware(['auth'])->group(function () {
