@@ -1,5 +1,5 @@
 @extends('layout.header-rewards')
-@section('title', 'Riwayat Poin | MeBank')
+@section('title', 'Riwayat Poin | EcoBank')
 @section('transaction-title', 'Riwayat Poin')
 
 @section('transaction-content')

@@ -1,5 +1,5 @@
 @extends('layout.main')
-@section('title', 'Detail Transaksi | MeBank')
+@section('title', 'Detail Transaksi | EcoBank')
 @section('content')
 
 <header class="gradient-brand-toRight mx-auto rounded-bottom" style="max-width: 428px; width: 100%">

@@ -1,5 +1,5 @@
 @extends('layout.header-rewards')
-@section('title', 'Detail Pesanan Saldo | MeBank')
+@section('title', 'Detail Pesanan Saldo | EcoBank')
 
 @section('transaction-content')
 @section('transaction-title', 'DETAIL PESANAN')

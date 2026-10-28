@@ -1,5 +1,5 @@
 @extends('layout.header-to-dashboard')
-@section('title', 'Riwayat Tabungan | MeBank')
+@section('title', 'Riwayat Tabungan | EcoBank')
 @section('transaction-title', 'Riwayat Tabungan')
 
 @section('transaction-content')

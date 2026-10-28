@@ -1,6 +1,6 @@
 @extends('layout.main')
 
-@section('title', 'Daftar Akun | MeBank')
+@section('title', 'Daftar Akun | EcoBank')
 
 @section('content')
 <main class="min-vh-100 d-flex flex-column justify-content-between" style="background: #ffffff; padding: 24px 20px 40px;">
@@ -14,12 +14,12 @@
                     <i class="bi bi-arrow-left" style="font-size:18px;"></i>
                 </div>
             </a>
-            <span style="font-size:12px; color:#94a3b8; font-weight:600;">MeBank</span>
+            <span style="font-size:12px; color:#94a3b8; font-weight:600;">EcoBank</span>
         </div>
 
         {{-- Brand Logo --}}
         <div class="text-center mb-3">
-            <img src="{{ asset('images/logo.png') }}" alt="MeBank" style="max-width: 165px; width: 100%; height: auto; object-fit: contain;">
+            <img src="{{ asset('images/logo.png') }}" alt="EcoBank" style="max-width: 165px; width: 100%; height: auto; object-fit: contain;">
         </div>
 
         {{-- Heading --}}
