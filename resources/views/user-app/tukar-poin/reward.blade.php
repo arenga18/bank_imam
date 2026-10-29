@@ -1,6 +1,6 @@
 @extends('layout.header-to-rewards')
 
-@section('title', 'Reward | EcoBank')
+@section('title', 'Reward | EcoBuana')
 
 @section('tukar-point-content')
 {{-- HERO REWARD --}}

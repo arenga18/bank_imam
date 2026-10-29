@@ -1,6 +1,6 @@
 @extends('layout.main')
 
-@section('title', 'Profil | EcoBank')
+@section('title', 'Profil | EcoBuana')
 @section('content')
 
 {{-- Profile Header --}}

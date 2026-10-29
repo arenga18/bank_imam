@@ -1,5 +1,5 @@
 @extends('layout.header-to-dashboard')
-@section('title', 'Detail Setoran | EcoBank')
+@section('title', 'Detail Setoran | EcoBuana')
 
 @section('transaction-content')
 @section('transaction-title', 'DETAIL SETORAN')

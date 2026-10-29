@@ -1,5 +1,5 @@
 @extends('layout.main')
-@section('title', 'Panduan Nasabah | EcoBank')
+@section('title', 'Panduan Nasabah | EcoBuana')
 
 @section('content')
 {{-- ======================== HEADER PANDUAN ======================== --}}

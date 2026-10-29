@@ -32,15 +32,15 @@ class EducationalNewsController extends Controller
     private function getHostFromUrl($url)
     {
         if (empty($url) || trim($url) === '') {
-            return 'EcoBank Edukasi';
+            return 'EcoBuana Edukasi';
         }
         if (!preg_match('~^(?:f|ht)tps?://~i', $url)) {
             $url = 'https://' . ltrim($url, '/');
         }
         $parsedUrl = parse_url($url);
-        $host = $parsedUrl['host'] ?? 'EcoBank Edukasi';
+        $host = $parsedUrl['host'] ?? 'EcoBuana Edukasi';
         if (empty($host) || $host === 'undefined') {
-            return 'EcoBank Edukasi';
+            return 'EcoBuana Edukasi';
         }
         return preg_replace('/^www\./', '', $host);
     }

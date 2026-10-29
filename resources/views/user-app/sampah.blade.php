@@ -1,5 +1,5 @@
 @extends('layout.main')
-@section('title', 'Katalog Sampah | EcoBank')
+@section('title', 'Katalog Sampah | EcoBuana')
 @section('content')
 
 {{-- ======================== HEADER KATALOG ======================== --}}

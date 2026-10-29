@@ -1,5 +1,5 @@
 @extends('layout.header-transaksi')
-@section('title', 'Konfirmasi Tukar Poin | EcoBank')
+@section('title', 'Konfirmasi Tukar Poin | EcoBuana')
 
 @section('transaction-content')
 @section('transaction-title', 'KONFIRMASI')

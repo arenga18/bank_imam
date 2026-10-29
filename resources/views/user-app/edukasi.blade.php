@@ -1,6 +1,6 @@
 @extends('layout.main')
 
-@section('title', 'Ruang Edukasi | EcoBank')
+@section('title', 'Ruang Edukasi | EcoBuana')
 
 @section('content')
 {{-- ======================== HEADER EDUKASI ======================== --}}
@@ -88,7 +88,7 @@
                     } else {
                         $imgUrl = asset('images/waste-management.jpg');
                     }
-                    $domainName = (!empty($news->domain) && $news->domain !== 'undefined') ? $news->domain : 'EcoBank Edukasi';
+                    $domainName = (!empty($news->domain) && $news->domain !== 'undefined') ? $news->domain : 'EcoBuana Edukasi';
                 @endphp
                 <a href="{{ $news->url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none d-block">
                     <div class="rounded-4 p-3 bg-white news-card"

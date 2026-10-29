@@ -1,5 +1,5 @@
 @extends('layout.main')
-@section('title', 'Edit Profil | EcoBank')
+@section('title', 'Edit Profil | EcoBuana')
 
 @section('content')
 @php

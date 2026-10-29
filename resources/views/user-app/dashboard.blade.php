@@ -1,6 +1,6 @@
 @extends('layout.main')
 
-@section('title', 'Beranda | EcoBank')
+@section('title', 'Beranda | EcoBuana')
 
 @section('content')
 {{-- ======================== HEADER BERANDA ======================== --}}

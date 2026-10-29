@@ -1,5 +1,5 @@
 @extends('layout.main')
-@section('title', 'Detail Sampah | EcoBank')
+@section('title', 'Detail Sampah | EcoBuana')
 
 @section('content')
 @php

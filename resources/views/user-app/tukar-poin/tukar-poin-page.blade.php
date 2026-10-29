@@ -1,5 +1,5 @@
 @extends('layout.header-tukar-poin')
-@section('title', 'Tukar Reward | EcoBank')
+@section('title', 'Tukar Reward | EcoBuana')
 
 @section('tukar-point-content')
 <div class="px-3 pb-5">
