@@ -112,7 +112,7 @@
       {{-- Partnership Pill / Sub-info --}}
       <div class="mt-2 text-center">
         <span class="d-inline-flex align-items-center gap-1 px-3 py-1 rounded-pill" style="background:#f8fafc; border:1px solid #e2e8f0; font-size:11px; color:#64748b;">
-          <i class="bi bi-shield-check text-success"></i> Kolaborasi Universitas Mercu Buana dengan Walikota Jakarta Barat
+          <i class="bi bi-shield-check text-success"></i> Dikembangkan oleh Universitas Mercu Buana
         </span>
       </div>
     </section>
