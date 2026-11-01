@@ -43,7 +43,28 @@
         <form action="/register" method="post" class="mt-2">
             @csrf
 
-            {{-- 1. Bank Sampah Unit (BSU) --}}
+            {{-- 1. Pilih Kecamatan --}}
+            <div class="mb-3">
+                <label for="kecamatan_id" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
+                    <i class="bi bi-geo-alt-fill text-primary me-1"></i> Kecamatan
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white" style="border: 1.5px solid #e2e8f0; border-right: none; border-radius: 12px 0 0 12px; color:#64748b;">
+                        <i class="bi bi-map"></i>
+                    </span>
+                    <select class="form-select py-2 px-3" id="kecamatan_id" name="kecamatan_id" required
+                            style="border: 1.5px solid #e2e8f0; border-left: none; border-radius: 0 12px 12px 0; font-size:13px; color:#1a1a2e;">
+                        <option value="" disabled {{ old('kecamatan_id') ? '' : 'selected' }}>Pilih Kecamatan terlebih dahulu</option>
+                        @foreach($data_kecamatan as $kec)
+                            <option value="{{ $kec->id }}" {{ old('kecamatan_id') == $kec->id ? 'selected' : '' }}>
+                                {{ $kec->nama_kecamatan }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            {{-- 2. Bank Sampah Unit (BSU) --}}
             <div class="mb-3">
                 <label for="cms_user_id" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
                     <i class="bi bi-building text-primary me-1"></i> Bank Sampah Unit (BSU)
@@ -54,17 +75,22 @@
                     </span>
                     <select class="form-select py-2 px-3" id="cms_user_id" name="cms_user_id" required
                             style="border: 1.5px solid #e2e8f0; border-left: none; border-radius: 0 12px 12px 0; font-size:13px; color:#1a1a2e;">
-                        <option value="" disabled selected>Pilih Bank Sampah Unit terdekat</option>
+                        <option value="" disabled selected>Pilih Bank Sampah Unit</option>
                         @foreach($data_bsu as $bsu)
-                            <option value="{{ $bsu->id }}" {{ old('cms_user_id') == $bsu->id ? 'selected' : '' }}>
+                            <option value="{{ $bsu->id }}" 
+                                    data-kecamatan="{{ $bsu->kecamatan_id }}" 
+                                    {{ old('cms_user_id') == $bsu->id ? 'selected' : '' }}>
                                 {{ $bsu->name }}
                             </option>
                         @endforeach
                     </select>
                 </div>
+                <div id="bsuEmptyNotice" class="form-text text-danger mt-1" style="display:none; font-size:11px;">
+                    <i class="bi bi-exclamation-circle me-1"></i> Belum ada BSU terdaftar di kecamatan ini.
+                </div>
             </div>
 
-            {{-- 2. Username --}}
+            {{-- 3. Username --}}
             <div class="mb-3">
                 <label for="username" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
                     <i class="bi bi-person text-success me-1"></i> Username
@@ -79,7 +105,7 @@
                 </div>
             </div>
 
-            {{-- 3. Email --}}
+            {{-- 4. Email --}}
             <div class="mb-3">
                 <label for="email" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
                     <i class="bi bi-envelope text-success me-1"></i> Email
@@ -94,7 +120,7 @@
                 </div>
             </div>
 
-            {{-- 4. Password --}}
+            {{-- 5. Password --}}
             <div class="mb-3">
                 <label for="password" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
                     <i class="bi bi-lock text-success me-1"></i> Password
@@ -113,7 +139,7 @@
                 </div>
             </div>
 
-            {{-- 5. Password Confirmation --}}
+            {{-- 6. Password Confirmation --}}
             <div class="mb-4">
                 <label for="password_confirmation" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
                     <i class="bi bi-shield-check text-success me-1"></i> Konfirmasi Password
@@ -155,7 +181,60 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Toggle Password
+    // 1. Dynamic Filter BSU based on Kecamatan
+    const kecamatanSelect = document.getElementById('kecamatan_id');
+    const bsuSelect = document.getElementById('cms_user_id');
+    const bsuEmptyNotice = document.getElementById('bsuEmptyNotice');
+    const originalBsuOptions = Array.from(bsuSelect.querySelectorAll('option')).filter(opt => opt.value !== "");
+
+    function filterBsuByKecamatan(selectedKecamatanId, preserveSelectedValue = null) {
+        // Clear all options except placeholder
+        bsuSelect.innerHTML = '<option value="" disabled selected>' + (selectedKecamatanId ? 'Pilih Bank Sampah Unit di Kecamatan ini' : 'Pilih Kecamatan terlebih dahulu') + '</option>';
+
+        if (!selectedKecamatanId) {
+            bsuSelect.disabled = true;
+            if (bsuEmptyNotice) bsuEmptyNotice.style.display = 'none';
+            return;
+        }
+
+        bsuSelect.disabled = false;
+        let matchedCount = 0;
+
+        originalBsuOptions.forEach(opt => {
+            if (opt.getAttribute('data-kecamatan') == selectedKecamatanId) {
+                const clone = opt.cloneNode(true);
+                if (preserveSelectedValue && clone.value == preserveSelectedValue) {
+                    clone.selected = true;
+                }
+                bsuSelect.appendChild(clone);
+                matchedCount++;
+            }
+        });
+
+        if (matchedCount === 0) {
+            bsuSelect.innerHTML = '<option value="" disabled selected>Tidak ada BSU di kecamatan ini</option>';
+            if (bsuEmptyNotice) bsuEmptyNotice.style.display = 'block';
+        } else {
+            if (bsuEmptyNotice) bsuEmptyNotice.style.display = 'none';
+        }
+    }
+
+    if (kecamatanSelect && bsuSelect) {
+        kecamatanSelect.addEventListener('change', function() {
+            filterBsuByKecamatan(this.value);
+        });
+
+        // Initialize on page load (support old() value on validation error)
+        const initialKecamatan = kecamatanSelect.value;
+        const initialBsu = "{{ old('cms_user_id') }}";
+        if (initialKecamatan) {
+            filterBsuByKecamatan(initialKecamatan, initialBsu);
+        } else {
+            filterBsuByKecamatan('', null);
+        }
+    }
+
+    // 2. Toggle Password
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('password');
     const eyeIcon = document.getElementById('eyeIcon');
@@ -169,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Toggle Confirm Password
+    // 3. Toggle Confirm Password
     const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
     const confirmInput = document.getElementById('password_confirmation');
     const eyeConfirmIcon = document.getElementById('eyeConfirmIcon');

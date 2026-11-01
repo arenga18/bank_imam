@@ -105,8 +105,11 @@ class TukarSaldoController extends Controller
 
         
         if ($saldo->total_saldo >= $selected_nominal && $reward->stock >= 1) {
+            $bsu = DB::table('cms_users')->where('id', $cmsUserId)->first();
             TukarSaldo::create([
                 'user_id' => auth()->user()->id,
+                'admin_id' => $cmsUserId,
+                'kecamatan_id' => $bsu ? $bsu->kecamatan_id : null,
                 'reward_id' => $reward->id,
                 'quantity' => 1,
                 'total_price' => $selected_nominal,

@@ -14,4 +14,10 @@ class BSU extends Model
     public $incrementing = true;
     protected $keyType = 'int';
     public $timestamps = true; 
+
+    public function kecamatan()
+    {
+        return $this->belongsTo(Kecamatan::class, 'kecamatan_id', 'id');
+    }
 }
+

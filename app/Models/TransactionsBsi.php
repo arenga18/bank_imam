@@ -10,6 +10,11 @@ class TransactionsBsi extends Model
 
     protected $table = 'transactions_bsi'; // Nama tabel di database
     protected $guarded = []; // Menyediakan proteksi mass assignment
+
+    public function kecamatan()
+    {
+        return $this->belongsTo(Kecamatan::class, 'kecamatan_id', 'id');
+    }
 }
 
 ?>

@@ -36,6 +36,7 @@
 			if (in_array(CRUDBooster::myId(), [1, 10])) {
 			    $this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
 			}
+			$this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
 			$this->col[] = ["label" => "Jenis Sampah", "name" => "sampah_id", "join" => "sampah,name"];
 			$this->col[] = ["label"=>"Berat Total","name"=>"total_weight"];
 			$this->col[] = ["label"=>"Harga per kg","name"=>"harga_per_kg",'callback_php' => '"Rp. ".number_format($row->harga_per_kg)'];
@@ -161,6 +162,7 @@
             // Inisialisasi query dengan join tabel terkait
             $profitSumQuery = DB::table('transactions_bsi')
                 ->join('cms_users', 'transactions_bsi.admin_id', '=', 'cms_users.id') // Join dengan tabel cms_users
+                ->leftJoin('kecamatans', 'transactions_bsi.kecamatan_id', '=', 'kecamatans.id')
                 ->join('sampah', 'transactions_bsi.sampah_id', '=', 'sampah.id'); // Join dengan tabel sampah
                 
             if (!empty( $filterColumn['transactions_bsi.periode']['value'])) {
@@ -170,6 +172,14 @@
             // Filter Nama BSU
             if (!empty($filterColumn['cms_users.name']['value'])) {
                 $profitSumQuery->where('cms_users.name', 'like', '%' . $filterColumn['cms_users.name']['value'] . '%');
+            }
+
+            // Filter Kecamatan
+            if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
+                $profitSumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+            }
+            if (!empty($filterColumn['transactions_bsi.kecamatan_id']['value'])) {
+                $profitSumQuery->where('transactions_bsi.kecamatan_id', '=', $filterColumn['transactions_bsi.kecamatan_id']['value']);
             }
             
             // Filter Jenis Sampah
@@ -210,7 +220,19 @@
             
             // Query untuk menghitung total pembelian (buySum) dari tabel transactions
             $buySumQuery = DB::table('transactions')
-                ->where('transactions.periode', 'like', '%' . $periodeFilter . '%');
+                ->leftJoin('kecamatans', 'transactions.kecamatan_id', '=', 'kecamatans.id');
+            
+            $periodeFilter = $filterColumn['transactions_bsi.periode']['value'] ?? null;
+            if (!empty($periodeFilter)) {
+                $buySumQuery->where('transactions.periode', 'like', '%' . $periodeFilter . '%');
+            }
+
+            if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
+                $buySumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+            }
+            if (!empty($filterColumn['transactions_bsi.kecamatan_id']['value'])) {
+                $buySumQuery->where('transactions.kecamatan_id', '=', $filterColumn['transactions_bsi.kecamatan_id']['value']);
+            }
             
             // Filter berdasarkan admin_id kecuali jika admin_id adalah 1 atau 10
            	if (!in_array($adminId, [1, 10])) {
@@ -238,7 +260,6 @@
 
 
 
-
 	        /*
 	        | ---------------------------------------------------------------------- 
 	        | Add javascript at body 
@@ -248,6 +269,7 @@
 	        |
 	        */
 			
+
 
 
 			
@@ -261,7 +283,7 @@
 	        | $this->pre_index_html = "<p>test</p>";
 	        |
 	        */
-	        $this->pre_index_html = null;
+	        $this->pre_index_html = view('admin.filter_kecamatan')->render();
 	        
 	        
 	        
@@ -368,8 +390,15 @@
 	    |
 	    */
 	    public function hook_before_add(&$postdata) {        
-	        //Your code here
-
+	        if (empty($postdata['kecamatan_id'])) {
+	            $adminId = $postdata['admin_id'] ?? CRUDBooster::myId();
+	            if (!empty($adminId)) {
+	                $bsu = DB::table('cms_users')->where('id', $adminId)->first();
+	                if ($bsu && !empty($bsu->kecamatan_id)) {
+	                    $postdata['kecamatan_id'] = $bsu->kecamatan_id;
+	                }
+	            }
+	        }
 	    }
 
 	    /* 
@@ -415,8 +444,12 @@
 	    | 
 	    */
 	    public function hook_before_edit(&$postdata,$id) {        
-	        //Your code here
-
+	        if (!empty($postdata['admin_id'])) {
+	            $bsu = DB::table('cms_users')->where('id', $postdata['admin_id'])->first();
+	            if ($bsu && !empty($bsu->kecamatan_id)) {
+	                $postdata['kecamatan_id'] = $bsu->kecamatan_id;
+	            }
+	        }
 	    }
 
 	    /* 

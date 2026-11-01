@@ -17,4 +17,9 @@ class TukarSaldo extends Model
     {
         return $this->belongsTo(Reward::class);
     }
+
+    public function kecamatan()
+    {
+        return $this->belongsTo(Kecamatan::class, 'kecamatan_id', 'id');
+    }
 }

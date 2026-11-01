@@ -38,6 +38,7 @@
 			if (in_array(CRUDBooster::myId(), [1, 10])) {
 			    $this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
 			}
+			$this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
 			$this->col[] = ["label"=>"Reward","name"=>"reward_id","join"=>"rewards,name"];
 			$this->col[] = ["label"=>"Quantity","name"=>"quantity"];
 			$this->col[] = ["label"=>"Total Harga","name"=>"total_price", 'callback_php' => '"Rp. ".number_format($row->total_price)'];
@@ -169,7 +170,8 @@
 	        $filterColumn = Request::get('filter_column');
 
 	        $queryTukarSaldo = DB::table('tukar_saldo')
-	            ->leftJoin('users', 'tukar_saldo.user_id', '=', 'users.id');
+	            ->leftJoin('users', 'tukar_saldo.user_id', '=', 'users.id')
+	            ->leftJoin('kecamatans', 'tukar_saldo.kecamatan_id', '=', 'kecamatans.id');
 
 	        // Filter berdasarkan BSU (admin_id / nasabah terdaftar di BSU ini) kecuali jika Superadmin (id 1 dan 10)
 	        if (!in_array($adminId, [1, 10])) {
@@ -182,6 +184,14 @@
 	        // Dukung filter pencarian kolom jika ada
 	        if (!empty($filterColumn['users.username']['value'])) {
 	            $queryTukarSaldo->where('users.username', 'like', '%' . $filterColumn['users.username']['value'] . '%');
+	        }
+
+	        // Filter Kecamatan
+	        if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
+	            $queryTukarSaldo->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+	        }
+	        if (!empty($filterColumn['tukar_saldo.kecamatan_id']['value'])) {
+	            $queryTukarSaldo->where('tukar_saldo.kecamatan_id', '=', $filterColumn['tukar_saldo.kecamatan_id']['value']);
 	        }
 
 	        if (!empty($filterColumn['tukar_saldo.created_at']['value'])) {
@@ -271,7 +281,7 @@
 	        | $this->pre_index_html = "<p>test</p>";
 	        |
 	        */
-	        $this->pre_index_html = null;
+	        $this->pre_index_html = view('admin.filter_kecamatan')->render();
 	        
 	        
 	        
@@ -379,8 +389,15 @@
 	    |
 	    */
 	    public function hook_before_add(&$postdata) {        
-	        //Your code here
-
+	        if (empty($postdata['kecamatan_id'])) {
+	            $adminId = $postdata['admin_id'] ?? CRUDBooster::myId();
+	            if (!empty($adminId)) {
+	                $bsu = DB::table('cms_users')->where('id', $adminId)->first();
+	                if ($bsu && !empty($bsu->kecamatan_id)) {
+	                    $postdata['kecamatan_id'] = $bsu->kecamatan_id;
+	                }
+	            }
+	        }
 	    }
 
 	    /* 
@@ -404,8 +421,12 @@
 	    | 
 	    */
 	    public function hook_before_edit(&$postdata,$id) {        
-	        //Your code here
-
+	        if (!empty($postdata['admin_id'])) {
+	            $bsu = DB::table('cms_users')->where('id', $postdata['admin_id'])->first();
+	            if ($bsu && !empty($bsu->kecamatan_id)) {
+	                $postdata['kecamatan_id'] = $bsu->kecamatan_id;
+	            }
+	        }
 	    }
 
 	    /* 

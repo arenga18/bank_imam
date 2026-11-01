@@ -17,4 +17,9 @@ class TukarPoin extends Model
     {
         return $this->belongsTo(Reward::class, 'reward_id');
     }
+
+    public function kecamatan()
+    {
+        return $this->belongsTo(Kecamatan::class, 'kecamatan_id', 'id');
+    }
 }

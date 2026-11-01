@@ -42,6 +42,7 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 		if (in_array(CRUDBooster::myId(), [1, 10])) {
 			    $this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
 			}
+		$this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
 		$this->col[] = ["label"=>"Jenis Sampah","name"=>"sampah_id","join"=>"sampah,name"];
 		$this->col[] = ["label"=>"Harga per Kg","name"=>"price_per_kg", 'callback_php' => '"Rp. ".number_format($row->price_per_kg)'];
 		$this->col[] = ["label"=>"Total Berat","name"=>"total_weight"];
@@ -184,6 +185,7 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
             $buySumQuery = DB::table('transactions')
                 ->join('users', 'transactions.user_id', '=', 'users.id') // Join dengan tabel users
                 ->join('cms_users', 'transactions.admin_id', '=', 'cms_users.id') // Join dengan tabel cms_users
+                ->leftJoin('kecamatans', 'transactions.kecamatan_id', '=', 'kecamatans.id')
                 ->join('sampah', 'transactions.sampah_id', '=', 'sampah.id'); // Join dengan tabel sampah
                 
             if (!empty( $filterColumn['transactions.periode']['value'])) {
@@ -198,6 +200,14 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
             // Filter Nama BSU
             if (!empty($filterColumn['cms_users.name']['value'])) {
                 $buySumQuery->where('cms_users.name', 'like', '%' . $filterColumn['cms_users.name']['value'] . '%');
+            }
+
+            // Filter Kecamatan
+            if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
+                $buySumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+            }
+            if (!empty($filterColumn['transactions.kecamatan_id']['value'])) {
+                $buySumQuery->where('transactions.kecamatan_id', '=', $filterColumn['transactions.kecamatan_id']['value']);
             }
             
             // Filter Jenis Sampah
@@ -317,7 +327,7 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 	        | $this->pre_index_html = "<p>test</p>";
 	        |
 	        */
-		$this->pre_index_html = null;
+		$this->pre_index_html = view('admin.filter_kecamatan')->render();
 
 
 
@@ -456,6 +466,17 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 	            $postdata['poin_per_kg']  = $sampah->poin_per_kg;
 	        }
 	    }
+
+	    // Auto-assign kecamatan_id dari BSU (cms_users)
+	    if (empty($postdata['kecamatan_id'])) {
+	        $adminId = $postdata['admin_id'] ?? CRUDBooster::myId();
+	        if (!empty($adminId)) {
+	            $bsu = DB::table('cms_users')->where('id', $adminId)->first();
+	            if ($bsu && !empty($bsu->kecamatan_id)) {
+	                $postdata['kecamatan_id'] = $bsu->kecamatan_id;
+	            }
+	        }
+	    }
 	}
 
 	/* 
@@ -519,8 +540,12 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 	    */
 	public function hook_before_edit(&$postdata, $id)
 	{
-		//Your code here
-
+		if (!empty($postdata['admin_id'])) {
+			$bsu = DB::table('cms_users')->where('id', $postdata['admin_id'])->first();
+			if ($bsu && !empty($bsu->kecamatan_id)) {
+				$postdata['kecamatan_id'] = $bsu->kecamatan_id;
+			}
+		}
 	}
 
 	/* 
