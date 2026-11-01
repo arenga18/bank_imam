@@ -30,13 +30,14 @@
 			$this->table = "transactions_bsi";
 			# END CONFIGURATION DO NOT REMOVE THIS LINE
 
-			# START COLUMNS DO NOT REMOVE THIS LINE
+			$canFilterKecamatan = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10]);
+
 			$this->col = [];
 			$this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
-			if (in_array(CRUDBooster::myId(), [1, 10])) {
+			if ($canFilterKecamatan) {
 			    $this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
+			    $this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
 			}
-			$this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
 			$this->col[] = ["label" => "Jenis Sampah", "name" => "sampah_id", "join" => "sampah,name"];
 			$this->col[] = ["label"=>"Berat Total","name"=>"total_weight"];
 			$this->col[] = ["label"=>"Harga per kg","name"=>"harga_per_kg",'callback_php' => '"Rp. ".number_format($row->harga_per_kg)'];
@@ -174,12 +175,14 @@
                 $profitSumQuery->where('cms_users.name', 'like', '%' . $filterColumn['cms_users.name']['value'] . '%');
             }
 
-            // Filter Kecamatan
-            if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
-                $profitSumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
-            }
-            if (!empty($filterColumn['transactions_bsi.kecamatan_id']['value'])) {
-                $profitSumQuery->where('transactions_bsi.kecamatan_id', '=', $filterColumn['transactions_bsi.kecamatan_id']['value']);
+            // Filter Kecamatan (khusus Super Admin dan Admin)
+            if ($canFilterKecamatan) {
+                if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
+                    $profitSumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+                }
+                if (!empty($filterColumn['transactions_bsi.kecamatan_id']['value'])) {
+                    $profitSumQuery->where('transactions_bsi.kecamatan_id', '=', $filterColumn['transactions_bsi.kecamatan_id']['value']);
+                }
             }
             
             // Filter Jenis Sampah
@@ -227,11 +230,13 @@
                 $buySumQuery->where('transactions.periode', 'like', '%' . $periodeFilter . '%');
             }
 
-            if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
-                $buySumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
-            }
-            if (!empty($filterColumn['transactions_bsi.kecamatan_id']['value'])) {
-                $buySumQuery->where('transactions.kecamatan_id', '=', $filterColumn['transactions_bsi.kecamatan_id']['value']);
+            if ($canFilterKecamatan) {
+                if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
+                    $buySumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+                }
+                if (!empty($filterColumn['transactions_bsi.kecamatan_id']['value'])) {
+                    $buySumQuery->where('transactions.kecamatan_id', '=', $filterColumn['transactions_bsi.kecamatan_id']['value']);
+                }
             }
             
             // Filter berdasarkan admin_id kecuali jika admin_id adalah 1 atau 10
@@ -283,7 +288,7 @@
 	        | $this->pre_index_html = "<p>test</p>";
 	        |
 	        */
-	        $this->pre_index_html = view('admin.filter_kecamatan')->render();
+	        $this->pre_index_html = $canFilterKecamatan ? view('admin.filter_kecamatan')->render() : null;
 	        
 	        
 	        

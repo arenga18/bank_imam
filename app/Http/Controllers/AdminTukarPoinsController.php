@@ -31,14 +31,15 @@
 			$this->table = "tukar_poins";
 			# END CONFIGURATION DO NOT REMOVE THIS LINE
 
-			# START COLUMNS DO NOT REMOVE THIS LINE
+			$canFilterKecamatan = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10]);
+
 			$this->col = [];
 			$this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
 			$this->col[] = ["label"=>"Nama User","name"=>"user_id","join"=>"users,username"];
-			if (in_array(CRUDBooster::myId(), [1, 10])) {
+			if ($canFilterKecamatan) {
 			    $this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
+			    $this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
 			}
-			$this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
 			$this->col[] = ["label"=>"Reward","name"=>"reward_id","join"=>"rewards,name"];
 			$this->col[] = ["label"=>"Jumlah","name"=>"quantity"];
 			$this->col[] = ["label"=>"Total Poin","name"=>"total_price"];
@@ -186,7 +187,7 @@
 	        | $this->pre_index_html = "<p>test</p>";
 	        |
 	        */
-	        $this->pre_index_html = view('admin.filter_kecamatan')->render();
+	        $this->pre_index_html = $canFilterKecamatan ? view('admin.filter_kecamatan')->render() : null;
 	        
 	        
 	        

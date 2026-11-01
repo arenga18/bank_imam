@@ -32,13 +32,14 @@ class AdminLaporanKeuanganController extends \crocodicstudio\crudbooster\control
 		$this->table = "laporan_keuangan";
 		# END CONFIGURATION DO NOT REMOVE THIS LINE
 
-		# START COLUMNS DO NOT REMOVE THIS LINE
+		$canFilterKecamatan = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10]);
+
 		$this->col = [];
 		$this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
-		if (in_array(CRUDBooster::myId(), [1, 10])) {
+		if ($canFilterKecamatan) {
 			$this->col[] = ["label" => "Nama BSU", "name" => "admin_id", "join" => "cms_users,name"];
+			$this->col[] = ["label" => "Kecamatan", "name" => "kecamatan_id", "join" => "kecamatans,nama_kecamatan"];
 		}
-		$this->col[] = ["label" => "Kecamatan", "name" => "kecamatan_id", "join" => "kecamatans,nama_kecamatan"];
 		$this->col[] = ["label" => "Periode", "name" => "periode"];
 		$this->col[] = ["label" => "Total Beli", "name" => "total_beli", 'callback_php' => '"Rp. ".number_format($row->total_beli)'];
 		$this->col[] = ["label" => "Total Jual", "name" => "total_jual", 'callback_php' => '"Rp. ".number_format($row->total_jual)'];
@@ -164,12 +165,14 @@ class AdminLaporanKeuanganController extends \crocodicstudio\crudbooster\control
 			$laporanQuery->where('laporan_keuangan.periode', 'like', '%' . $periodeFilter . '%');
 		}
 
-		if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
-			$laporanQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
-		}
+		if ($canFilterKecamatan) {
+			if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
+				$laporanQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+			}
 
-		if (!empty($filterColumn['laporan_keuangan.kecamatan_id']['value'])) {
-			$laporanQuery->where('laporan_keuangan.kecamatan_id', '=', $filterColumn['laporan_keuangan.kecamatan_id']['value']);
+			if (!empty($filterColumn['laporan_keuangan.kecamatan_id']['value'])) {
+				$laporanQuery->where('laporan_keuangan.kecamatan_id', '=', $filterColumn['laporan_keuangan.kecamatan_id']['value']);
+			}
 		}
 
 		if (!in_array($adminId, [1, 10])) {
@@ -285,7 +288,7 @@ class AdminLaporanKeuanganController extends \crocodicstudio\crudbooster\control
 	        | $this->pre_index_html = "<p>test</p>";
 	        |
 	        */
-		$this->pre_index_html = view('admin.filter_kecamatan')->render();
+		$this->pre_index_html = $canFilterKecamatan ? view('admin.filter_kecamatan')->render() : null;
 
 
 

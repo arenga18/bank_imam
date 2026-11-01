@@ -35,14 +35,15 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 		$this->table = "transactions";
 		# END CONFIGURATION DO NOT REMOVE THIS LINE
 
-		# START COLUMNS DO NOT REMOVE THIS LINE
+		$canFilterKecamatan = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10]);
+
 		$this->col = [];
 		$this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
 		$this->col[] = ["label"=>"Nama User","name"=>"user_id","join"=>"users,username"];
-		if (in_array(CRUDBooster::myId(), [1, 10])) {
-			    $this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
-			}
-		$this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
+		if ($canFilterKecamatan) {
+			$this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
+			$this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
+		}
 		$this->col[] = ["label"=>"Jenis Sampah","name"=>"sampah_id","join"=>"sampah,name"];
 		$this->col[] = ["label"=>"Harga per Kg","name"=>"price_per_kg", 'callback_php' => '"Rp. ".number_format($row->price_per_kg)'];
 		$this->col[] = ["label"=>"Total Berat","name"=>"total_weight"];
@@ -202,12 +203,14 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
                 $buySumQuery->where('cms_users.name', 'like', '%' . $filterColumn['cms_users.name']['value'] . '%');
             }
 
-            // Filter Kecamatan
-            if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
-                $buySumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
-            }
-            if (!empty($filterColumn['transactions.kecamatan_id']['value'])) {
-                $buySumQuery->where('transactions.kecamatan_id', '=', $filterColumn['transactions.kecamatan_id']['value']);
+            // Filter Kecamatan (khusus Super Admin dan Admin)
+            if ($canFilterKecamatan) {
+                if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
+                    $buySumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+                }
+                if (!empty($filterColumn['transactions.kecamatan_id']['value'])) {
+                    $buySumQuery->where('transactions.kecamatan_id', '=', $filterColumn['transactions.kecamatan_id']['value']);
+                }
             }
             
             // Filter Jenis Sampah
@@ -327,7 +330,7 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 	        | $this->pre_index_html = "<p>test</p>";
 	        |
 	        */
-		$this->pre_index_html = view('admin.filter_kecamatan')->render();
+		$this->pre_index_html = $canFilterKecamatan ? view('admin.filter_kecamatan')->render() : null;
 
 
 

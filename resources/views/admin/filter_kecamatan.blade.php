@@ -1,4 +1,9 @@
 @php
+    $canFilterKecamatan = \CRUDBooster::isSuperadmin() || in_array(\CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(\CRUDBooster::myId(), [1, 10]);
+@endphp
+
+@if($canFilterKecamatan)
+@php
     $kecamatans = \DB::table('kecamatans')->whereNull('deleted_at')->orderBy('nama_kecamatan', 'asc')->get();
     $filterColumn = Request::get('filter_column');
     $selectedKecamatan = $filterColumn['kecamatans.nama_kecamatan']['value'] ?? '';
@@ -69,3 +74,4 @@
         </form>
     </div>
 </div>
+@endif
