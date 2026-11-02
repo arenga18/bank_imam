@@ -88,10 +88,10 @@
                                     class="fa fa-angle-{{ cbLang("right") }} pull-{{ cbLang("right") }}"></i></a>
                         <ul class='treeview-menu'>
                             <li class="{{ (Request::is(config('crudbooster.ADMIN_PATH').'/kecamatan/add*')) ? 'active' : '' }}"><a
-                                        href='{{Route("AdminKecamatansControllerGetAdd")}}'><i class='fa fa-plus'></i>
+                                        href='{{ Route::has("AdminKecamatansControllerGetAdd") ? route("AdminKecamatansControllerGetAdd") : url(config("crudbooster.ADMIN_PATH")."/kecamatan/add") }}'><i class='fa fa-plus'></i>
                                     <span>Tambah Kecamatan</span></a></li>
                             <li class="{{ (Request::is(config('crudbooster.ADMIN_PATH').'/kecamatan')) ? 'active' : '' }}"><a
-                                        href='{{Route("AdminKecamatansControllerGetIndex")}}'><i class='fa fa-bars'></i>
+                                        href='{{ Route::has("AdminKecamatansControllerGetIndex") ? route("AdminKecamatansControllerGetIndex") : url(config("crudbooster.ADMIN_PATH")."/kecamatan") }}'><i class='fa fa-bars'></i>
                                     <span>Daftar Kecamatan</span></a></li>
                         </ul>
                     </li>

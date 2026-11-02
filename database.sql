@@ -6626,7 +6626,8 @@ INSERT INTO `cms_moduls` (`id`, `name`, `icon`, `path`, `table_name`, `controlle
 (37, 'Laporan', 'fa fa-glass', 'transactions37', 'transactions', 'AdminTransactions37Controller', 0, 0, '2024-08-14 09:20:45', NULL, NULL),
 (38, 'Transaksi BSI', 'fa fa-money', 'transactions_bsi', 'transactions_bsi', 'AdminTransactionsBsiController', 0, 0, '2024-08-14 11:02:18', NULL, NULL),
 (39, 'laporan_keuangan', 'fa fa-envelope-o', 'laporan_keuangan', 'laporan_keuangan', 'AdminLaporanKeuanganController', 0, 0, '2024-09-23 16:55:19', NULL, NULL),
-(40, 'Laporan Komposting', 'fa fa-bar-chart', 'laporan_komposting', 'laporan_komposting', 'AdminLaporanKompostingController', 0, 1, '2025-09-05 10:52:19', NULL, NULL);
+(40, 'Laporan Komposting', 'fa fa-bar-chart', 'laporan_komposting', 'laporan_komposting', 'AdminLaporanKompostingController', 0, 1, '2025-09-05 10:52:19', NULL, NULL),
+(41, 'Data Kecamatan', 'fa fa-map-marker', 'kecamatan', 'kecamatans', 'AdminKecamatansController', 0, 1, '2026-10-31 16:36:00', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -6778,7 +6779,8 @@ INSERT INTO `cms_privileges_roles` (`id`, `is_visible`, `is_create`, `is_read`, 
 (259, 1, 1, 1, 1, 1, 4, 38, NULL, NULL),
 (260, 1, 1, 1, 1, 1, 4, 32, NULL, NULL),
 (261, 1, 1, 1, 1, 1, 4, 35, NULL, NULL),
-(262, 1, 1, 1, 1, 1, 4, 4, NULL, NULL);
+(262, 1, 1, 1, 1, 1, 4, 4, NULL, NULL),
+(263, 1, 1, 1, 1, 1, 1, 41, '2026-10-31 16:36:00', NULL);
 
 -- --------------------------------------------------------
 
