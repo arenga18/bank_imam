@@ -60,7 +60,7 @@ class AdminCmsUsersController extends CBController {
 		// Add status field with active/inactive options		
 		# END FORM DO NOT REMOVE THIS LINE
 		
-		$this->load_css[] =  asset('we-cycle-app/bootstrap/css/admin.css');
+		$this->load_css[] =  asset('ecobuana/bootstrap/css/admin.css');
 
 		$this->script_js = "
 			$(function() {

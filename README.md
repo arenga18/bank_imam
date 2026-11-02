@@ -1,5 +1,5 @@
 ![Laravel](https://img.shields.io/badge/Built%20with-Laravel-red)
-<h1>BANK IMAM</h1>
+<h1>ECOBUANA</h1>
 
 ## Table of Contents
 + [About](#about)
@@ -40,7 +40,7 @@
 Berikut adalah langkah-langkah untuk menginstall aplikasi ini:
 
  1. Pastikan bahwa anda sudah menginstall Laravel Versi 8 di perangkat anda
- 2. Clone repository ini lalu masuk ke folder project we-cycle 
+ 2. Clone repository ini lalu masuk ke folder project ecobuana 
  3. Buka terminal atau command line anda, lalu masukkan perintah
 ```
     composer install
@@ -49,7 +49,7 @@ Berikut adalah langkah-langkah untuk menginstall aplikasi ini:
  4. Setelah menginstall dependensi yang dibutuhkan, copy file .env.example ke file .env pada root folder project
  5. Buka file .env lalu sesuaikan konfigurasi database anda sebagai berikut
 ```
-    DB_DATABASE=**we-cycle**
+    DB_DATABASE=**ecobuana**
     // sesuaikan sendiri username dan password database anda
 ```
  6. Masukkan perintah `php artisan key:generate` ke terminal anda
@@ -62,11 +62,11 @@ Berikut adalah langkah-langkah untuk menginstall aplikasi ini:
  ```
     php artisan crudbooster:install
  ```   
- 10. Setelah dependesi CrudBooster terinstall, hapus database **we-cycle** dan buat lagi dengan nama yang sama tanpa menambahkan tabel apapun ke dalam database
+ 10. Setelah dependensi CrudBooster terinstall, hapus database **ecobuana** dan buat lagi dengan nama yang sama tanpa menambahkan tabel apapun ke dalam database
  
- 11. Impor file database **we-cycle.sql** yang telah kami sediakan ke database yang baru saja anda buat
+ 11. Impor file database **database.sql** yang telah kami sediakan ke database yang baru saja anda buat
  12. Jalankan perintah `php artisan serve`
- 13. Buka link http://localhost:8000/. Jika tampilan web sudah terlihat maka anda sudah berhasil menginstall aplikasi we-cycle!
+ 13. Buka link http://localhost:8000/. Jika tampilan web sudah terlihat maka anda sudah berhasil menginstall aplikasi EcoBuana!
 
 
 ## Project Preview <a name = "preview"></a>

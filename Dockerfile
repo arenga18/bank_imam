@@ -1,3 +1,4 @@
+# EcoBuana Application Dockerfile
 FROM php:7.4-fpm
 
 # Fix Debian Buster EOL repositories for PHP 7.4 image

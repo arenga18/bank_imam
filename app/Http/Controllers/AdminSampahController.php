@@ -214,7 +214,7 @@
 	        | $this->load_css[] = asset("myfile.css");
 	        |
 	        */
-	        $this->load_css[] =  asset('we-cycle-app/bootstrap/css/admin.css');
+	        $this->load_css[] =  asset('ecobuana/bootstrap/css/admin.css');
 	        
 	        
 	    }
