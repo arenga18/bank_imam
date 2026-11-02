@@ -30,11 +30,10 @@
 			$this->table = "transactions_bsi";
 			# END CONFIGURATION DO NOT REMOVE THIS LINE
 
-			$canFilterKecamatan = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10]);
-
+			# START COLUMNS DO NOT REMOVE THIS LINE
 			$this->col = [];
 			$this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
-			if ($canFilterKecamatan) {
+			if (CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10])) {
 			    $this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
 			    $this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
 			}
@@ -42,10 +41,7 @@
 			$this->col[] = ["label"=>"Berat Total","name"=>"total_weight"];
 			$this->col[] = ["label"=>"Harga per kg","name"=>"harga_per_kg",'callback_php' => '"Rp. ".number_format($row->harga_per_kg)'];
 			$this->col[] = ["label"=>"Jumlah","name"=>"total_price", 'callback_php' => '"Rp. ".number_format($row->total_price)'];
-			// $this->col[] = ["label"=>"Profit","name"=>"profit", 'callback_php' => '"Rp. ".number_format($row->profit)'];
-			$this->col[] = ["label" => "Tanggal & Waktu", "name" => "created_at", "callback" => function($row) {
-				return date('d/m/Y H:i:s', strtotime($row->created_at)); // Format alternatif
-			}];
+			$this->col[] = ["label" => "Tanggal & Waktu", "name" => "created_at", "callback_php" => 'date("d/m/Y H:i:s", strtotime($row->created_at))'];
 			$this->col[] = ["label"=>"Periode","name"=>"periode"];
 			# END COLUMNS DO NOT REMOVE THIS LINE
 

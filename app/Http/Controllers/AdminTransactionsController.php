@@ -35,12 +35,11 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 		$this->table = "transactions";
 		# END CONFIGURATION DO NOT REMOVE THIS LINE
 
-		$canFilterKecamatan = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10]);
-
+		# START COLUMNS DO NOT REMOVE THIS LINE
 		$this->col = [];
 		$this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
 		$this->col[] = ["label"=>"Nama User","name"=>"user_id","join"=>"users,username"];
-		if ($canFilterKecamatan) {
+		if (CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10])) {
 			$this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
 			$this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
 		}
@@ -49,13 +48,7 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 		$this->col[] = ["label"=>"Total Berat","name"=>"total_weight"];
 		$this->col[] = ["label"=>"Saldo Didapat","name"=>"total_income",'callback_php' => '"Rp. ".number_format($row->total_income)'];
 		$this->col[] = ["label"=>"Poin Didapat","name"=>"point_received"];
-		$this->col[] = [
-			"label" => "Tanggal & Waktu",
-			"name" => "created_at",
-			"callback" => function($row) {
-				return date('d/m/Y H:i:s', strtotime($row->created_at));
-			}
-		];			
+		$this->col[] = ["label"=>"Tanggal & Waktu","name"=>"created_at", "callback_php" => 'date("d/m/Y H:i:s", strtotime($row->created_at))'];			
 		$this->col[] = ["label"=>"Periode","name"=>"periode"];
 		# END COLUMNS DO NOT REMOVE THIS LINE
 

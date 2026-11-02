@@ -55,9 +55,9 @@ class AdminLaporanKompostingController extends \crocodicstudio\crudbooster\contr
         //     }
         // ";
 
-        # END CONFIGURATION
+        # END CONFIGURATION DO NOT REMOVE THIS LINE
 
-        # START COLUMNS
+        # START COLUMNS DO NOT REMOVE THIS LINE
         $this->col = [];
         $this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
         if (in_array(CRUDBooster::myId(), [1,10])) {
@@ -67,15 +67,15 @@ class AdminLaporanKompostingController extends \crocodicstudio\crudbooster\contr
         $this->col[] = ["label" => "Sampah Basah (Kg)", "name" => "sampah_basah_kg"];
         $this->col[] = ["label" => "Tanggal Panen", "name" => "tanggal_panen"];
         $this->col[] = ["label" => "Hasil Kompos (Kg)", "name" => "hasil_kompos_kg"];
-        # END COLUMNS
+        # END COLUMNS DO NOT REMOVE THIS LINE
 
-        # START FORM
+        # START FORM DO NOT REMOVE THIS LINE
         $this->form = [];
         $this->form[] = ['label'=>'Periode','name'=>'periode','type'=>'text','validation'=>'required|string|min:1|max:255','width'=>'col-sm-10'];
         $this->form[] = ['label'=>'Jumlah Sampah Basah (Kg)','name'=>'sampah_basah_kg','type'=>'number','step'=>'0.01','validation'=>'required|numeric|min:0','width'=>'col-sm-10'];
         $this->form[] = ['label'=>'Tanggal Panen','name'=>'tanggal_panen','type'=>'date','validation'=>'nullable|date','width'=>'col-sm-10'];
         $this->form[] = ['label'=>'Hasil Kompos (Kg)','name'=>'hasil_kompos_kg','type'=>'number','step'=>'0.01','validation'=>'required|numeric|min:0','width'=>'col-sm-10'];
-        # END FORM
+        # END FORM DO NOT REMOVE THIS LINE
 
 /* 
 	        | ---------------------------------------------------------------------- 

@@ -32,11 +32,10 @@ class AdminLaporanKeuanganController extends \crocodicstudio\crudbooster\control
 		$this->table = "laporan_keuangan";
 		# END CONFIGURATION DO NOT REMOVE THIS LINE
 
-		$canFilterKecamatan = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10]);
-
+		# START COLUMNS DO NOT REMOVE THIS LINE
 		$this->col = [];
 		$this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
-		if ($canFilterKecamatan) {
+		if (CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10])) {
 			$this->col[] = ["label" => "Nama BSU", "name" => "admin_id", "join" => "cms_users,name"];
 			$this->col[] = ["label" => "Kecamatan", "name" => "kecamatan_id", "join" => "kecamatans,nama_kecamatan"];
 		}
