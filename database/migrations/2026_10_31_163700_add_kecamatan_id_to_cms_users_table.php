@@ -9,10 +9,12 @@ return new class extends Migration
     public function up()
     {
         Schema::table('cms_users', function (Blueprint $table) {
-            $table->unsignedInteger('kecamatan_id')->nullable()->after('id_cms_privileges');
-            $table->foreign('kecamatan_id')
-                  ->references('id')->on('kecamatans')
-                  ->onDelete('set null');
+            if (!Schema::hasColumn('cms_users', 'kecamatan_id')) {
+                $table->unsignedInteger('kecamatan_id')->nullable()->after('id_cms_privileges');
+                $table->foreign('kecamatan_id')
+                      ->references('id')->on('kecamatans')
+                      ->onDelete('set null');
+            }
         });
     }
 

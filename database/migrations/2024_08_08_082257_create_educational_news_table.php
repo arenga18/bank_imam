@@ -13,10 +13,12 @@ class CreateEducationalNewsTable extends Migration
      */
     public function up()
     {
-        Schema::create('educational_news', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('educational_news')) {
+            Schema::create('educational_news', function (Blueprint $table) {
+                $table->id();
+                $table->timestamps();
+            });
+        }
     }
 
     /**

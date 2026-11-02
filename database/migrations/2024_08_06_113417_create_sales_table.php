@@ -13,13 +13,15 @@ class CreateSalesTable extends Migration
      */
     public function up()
     {
-        Schema::create('sales', function (Blueprint $table) {
-            $table->id();
-            $table->json('items'); // Menyimpan item yang dijual dalam bentuk JSON
-            $table->integer('total_weight');
-            $table->decimal('total_price', 10, 2);
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('sales')) {
+            Schema::create('sales', function (Blueprint $table) {
+                $table->id();
+                $table->json('items'); // Menyimpan item yang dijual dalam bentuk JSON
+                $table->integer('total_weight');
+                $table->decimal('total_price', 10, 2);
+                $table->timestamps();
+            });
+        }
     }
 
     /**
