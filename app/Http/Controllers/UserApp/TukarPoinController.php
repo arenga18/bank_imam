@@ -101,10 +101,11 @@ class TukarPoinController extends Controller
 
         if ($point->total_points >= $reward->price && $reward->stock >= 1) {
             $bsu = DB::table('cms_users')->where('id', $cmsUserId)->first();
+            $kelurahanId = $bsu ? ($bsu->kelurahan_id ?? $bsu->kecamatan_id ?? null) : null;
             TukarPoin::create([
                 'user_id' => $userId,
                 'admin_id' => $cmsUserId,
-                'kecamatan_id' => $bsu ? $bsu->kecamatan_id : null,
+                'kelurahan_id' => $kelurahanId,
                 'reward_id' => $reward->id,
                 'quantity' => 1,
                 'total_price' => $reward->price,

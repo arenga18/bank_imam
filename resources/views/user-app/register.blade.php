@@ -43,21 +43,21 @@
         <form action="/register" method="post" class="mt-2">
             @csrf
 
-            {{-- 1. Pilih Kecamatan --}}
+            {{-- 1. Pilih Kelurahan --}}
             <div class="mb-3">
-                <label for="kecamatan_id" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
-                    <i class="bi bi-geo-alt-fill text-primary me-1"></i> Kecamatan
+                <label for="kelurahan_id" class="form-label fw-bold mb-1" style="font-size:12px; color:#334155;">
+                    <i class="bi bi-geo-alt-fill text-primary me-1"></i> Kelurahan
                 </label>
                 <div class="input-group">
                     <span class="input-group-text bg-white" style="border: 1.5px solid #e2e8f0; border-right: none; border-radius: 12px 0 0 12px; color:#64748b;">
                         <i class="bi bi-map"></i>
                     </span>
-                    <select class="form-select py-2 px-3" id="kecamatan_id" name="kecamatan_id" required
+                    <select class="form-select py-2 px-3" id="kelurahan_id" name="kelurahan_id" required
                             style="border: 1.5px solid #e2e8f0; border-left: none; border-radius: 0 12px 12px 0; font-size:13px; color:#1a1a2e;">
-                        <option value="" disabled {{ old('kecamatan_id') ? '' : 'selected' }}>Pilih Kecamatan terlebih dahulu</option>
-                        @foreach($data_kecamatan as $kec)
-                            <option value="{{ $kec->id }}" {{ old('kecamatan_id') == $kec->id ? 'selected' : '' }}>
-                                {{ $kec->nama_kecamatan }}
+                        <option value="" disabled {{ old('kelurahan_id') ? '' : 'selected' }}>Pilih Kelurahan terlebih dahulu</option>
+                        @foreach($data_kelurahan ?? $data_kecamatan as $kel)
+                            <option value="{{ $kel->id }}" {{ old('kelurahan_id') == $kel->id ? 'selected' : '' }}>
+                                {{ $kel->nama_kelurahan ?? $kel->nama_kecamatan }}
                             </option>
                         @endforeach
                     </select>
@@ -78,7 +78,7 @@
                         <option value="" disabled selected>Pilih Bank Sampah Unit</option>
                         @foreach($data_bsu as $bsu)
                             <option value="{{ $bsu->id }}" 
-                                    data-kecamatan="{{ $bsu->kecamatan_id }}" 
+                                    data-kelurahan="{{ $bsu->kelurahan_id ?? $bsu->kecamatan_id }}" 
                                     {{ old('cms_user_id') == $bsu->id ? 'selected' : '' }}>
                                 {{ $bsu->name }}
                             </option>
@@ -86,7 +86,7 @@
                     </select>
                 </div>
                 <div id="bsuEmptyNotice" class="form-text text-danger mt-1" style="display:none; font-size:11px;">
-                    <i class="bi bi-exclamation-circle me-1"></i> Belum ada BSU terdaftar di kecamatan ini.
+                    <i class="bi bi-exclamation-circle me-1"></i> Belum ada BSU terdaftar di kelurahan ini.
                 </div>
             </div>
 
@@ -181,17 +181,17 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // 1. Dynamic Filter BSU based on Kecamatan
-    const kecamatanSelect = document.getElementById('kecamatan_id');
+    // 1. Dynamic Filter BSU based on Kelurahan
+    const kelurahanSelect = document.getElementById('kelurahan_id') || document.getElementById('kecamatan_id');
     const bsuSelect = document.getElementById('cms_user_id');
     const bsuEmptyNotice = document.getElementById('bsuEmptyNotice');
     const originalBsuOptions = Array.from(bsuSelect.querySelectorAll('option')).filter(opt => opt.value !== "");
 
-    function filterBsuByKecamatan(selectedKecamatanId, preserveSelectedValue = null) {
+    function filterBsuByKelurahan(selectedKelurahanId, preserveSelectedValue = null) {
         // Clear all options except placeholder
-        bsuSelect.innerHTML = '<option value="" disabled selected>' + (selectedKecamatanId ? 'Pilih Bank Sampah Unit di Kecamatan ini' : 'Pilih Kecamatan terlebih dahulu') + '</option>';
+        bsuSelect.innerHTML = '<option value="" disabled selected>' + (selectedKelurahanId ? 'Pilih Bank Sampah Unit di Kelurahan ini' : 'Pilih Kelurahan terlebih dahulu') + '</option>';
 
-        if (!selectedKecamatanId) {
+        if (!selectedKelurahanId) {
             bsuSelect.disabled = true;
             if (bsuEmptyNotice) bsuEmptyNotice.style.display = 'none';
             return;
@@ -201,7 +201,8 @@ document.addEventListener('DOMContentLoaded', function() {
         let matchedCount = 0;
 
         originalBsuOptions.forEach(opt => {
-            if (opt.getAttribute('data-kecamatan') == selectedKecamatanId) {
+            const bsuKelId = opt.getAttribute('data-kelurahan') || opt.getAttribute('data-kecamatan');
+            if (bsuKelId == selectedKelurahanId) {
                 const clone = opt.cloneNode(true);
                 if (preserveSelectedValue && clone.value == preserveSelectedValue) {
                     clone.selected = true;
@@ -212,25 +213,25 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         if (matchedCount === 0) {
-            bsuSelect.innerHTML = '<option value="" disabled selected>Tidak ada BSU di kecamatan ini</option>';
+            bsuSelect.innerHTML = '<option value="" disabled selected>Tidak ada BSU di kelurahan ini</option>';
             if (bsuEmptyNotice) bsuEmptyNotice.style.display = 'block';
         } else {
             if (bsuEmptyNotice) bsuEmptyNotice.style.display = 'none';
         }
     }
 
-    if (kecamatanSelect && bsuSelect) {
-        kecamatanSelect.addEventListener('change', function() {
-            filterBsuByKecamatan(this.value);
+    if (kelurahanSelect && bsuSelect) {
+        kelurahanSelect.addEventListener('change', function() {
+            filterBsuByKelurahan(this.value);
         });
 
         // Initialize on page load (support old() value on validation error)
-        const initialKecamatan = kecamatanSelect.value;
+        const initialKelurahan = kelurahanSelect.value;
         const initialBsu = "{{ old('cms_user_id') }}";
-        if (initialKecamatan) {
-            filterBsuByKecamatan(initialKecamatan, initialBsu);
+        if (initialKelurahan) {
+            filterBsuByKelurahan(initialKelurahan, initialBsu);
         } else {
-            filterBsuByKecamatan('', null);
+            filterBsuByKelurahan('', null);
         }
     }
 

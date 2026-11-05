@@ -37,7 +37,7 @@ class AdminLaporanKeuanganController extends \crocodicstudio\crudbooster\control
 		$this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
 		if (CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10])) {
 			$this->col[] = ["label" => "Nama BSU", "name" => "admin_id", "join" => "cms_users,name"];
-			$this->col[] = ["label" => "Kecamatan", "name" => "kecamatan_id", "join" => "kecamatans,nama_kecamatan"];
+			$this->col[] = ["label" => "Kelurahan", "name" => "kelurahan_id", "join" => "kelurahans,nama_kelurahan"];
 		}
 		$this->col[] = ["label" => "Periode", "name" => "periode"];
 		$this->col[] = ["label" => "Total Beli", "name" => "total_beli", 'callback_php' => '"Rp. ".number_format($row->total_beli)'];
@@ -153,24 +153,25 @@ class AdminLaporanKeuanganController extends \crocodicstudio\crudbooster\control
 	        */
 		$this->index_statistic = array();
 
+		$canFilterKelurahan = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10]);
 		$adminId = CRUDBooster::myId();
 		$filterColumn = Request::get('filter_column');
 
 		$laporanQuery = DB::table('laporan_keuangan')
-			->leftJoin('kecamatans', 'laporan_keuangan.kecamatan_id', '=', 'kecamatans.id');
+			->leftJoin('kelurahans', 'laporan_keuangan.kelurahan_id', '=', 'kelurahans.id');
 
 		$periodeFilter = $filterColumn['laporan_keuangan.periode']['value'] ?? '';
 		if (!empty($periodeFilter)) {
 			$laporanQuery->where('laporan_keuangan.periode', 'like', '%' . $periodeFilter . '%');
 		}
 
-		if ($canFilterKecamatan) {
-			if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
-				$laporanQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+		if ($canFilterKelurahan) {
+			if (!empty($filterColumn['kelurahans.nama_kelurahan']['value'])) {
+				$laporanQuery->where('kelurahans.nama_kelurahan', 'like', '%' . $filterColumn['kelurahans.nama_kelurahan']['value'] . '%');
 			}
 
-			if (!empty($filterColumn['laporan_keuangan.kecamatan_id']['value'])) {
-				$laporanQuery->where('laporan_keuangan.kecamatan_id', '=', $filterColumn['laporan_keuangan.kecamatan_id']['value']);
+			if (!empty($filterColumn['laporan_keuangan.kelurahan_id']['value'])) {
+				$laporanQuery->where('laporan_keuangan.kelurahan_id', '=', $filterColumn['laporan_keuangan.kelurahan_id']['value']);
 			}
 		}
 
@@ -287,7 +288,7 @@ class AdminLaporanKeuanganController extends \crocodicstudio\crudbooster\control
 	        | $this->pre_index_html = "<p>test</p>";
 	        |
 	        */
-		$this->pre_index_html = $canFilterKecamatan ? view('admin.filter_kecamatan')->render() : null;
+		$this->pre_index_html = $canFilterKelurahan ? view('admin.filter_kelurahan')->render() : null;
 
 
 
@@ -400,8 +401,8 @@ class AdminLaporanKeuanganController extends \crocodicstudio\crudbooster\control
 		$postdata['admin_id'] = $postdata['admin_id'] ?? CRUDBooster::myId();
 		if (!empty($postdata['admin_id'])) {
 			$bsu = DB::table('cms_users')->where('id', $postdata['admin_id'])->first();
-			if ($bsu && !empty($bsu->kecamatan_id)) {
-				$postdata['kecamatan_id'] = $bsu->kecamatan_id;
+			if ($bsu && !empty($bsu->kelurahan_id)) {
+				$postdata['kelurahan_id'] = $bsu->kelurahan_id;
 			}
 		}
 	}
@@ -431,8 +432,8 @@ class AdminLaporanKeuanganController extends \crocodicstudio\crudbooster\control
 	{
 		if (!empty($postdata['admin_id'])) {
 			$bsu = DB::table('cms_users')->where('id', $postdata['admin_id'])->first();
-			if ($bsu && !empty($bsu->kecamatan_id)) {
-				$postdata['kecamatan_id'] = $bsu->kecamatan_id;
+			if ($bsu && !empty($bsu->kelurahan_id)) {
+				$postdata['kelurahan_id'] = $bsu->kelurahan_id;
 			}
 		}
 	}

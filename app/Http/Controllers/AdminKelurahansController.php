@@ -6,14 +6,14 @@ use DB;
 use CRUDBooster;
 use crocodicstudio\crudbooster\controllers\CBController;
 
-class AdminKecamatansController extends CBController {
+class AdminKelurahansController extends CBController {
 
     public function cbInit() {
 
         # START CONFIGURATION DO NOT REMOVE THIS LINE
-        $this->title_field         = "nama_kecamatan";
+        $this->title_field         = "nama_kelurahan";
         $this->limit               = "20";
-        $this->orderby             = "nama_kecamatan,asc";
+        $this->orderby             = "nama_kelurahan,asc";
         $this->global_privilege    = false;
         $this->button_table_action = true;
         $this->button_bulk_action  = true;
@@ -26,13 +26,13 @@ class AdminKecamatansController extends CBController {
         $this->button_filter       = true;
         $this->button_import       = false;
         $this->button_export       = false;
-        $this->table               = "kecamatans";
+        $this->table               = "kelurahans";
         # END CONFIGURATION DO NOT REMOVE THIS LINE
 
         # START COLUMNS DO NOT REMOVE THIS LINE
         $this->col = [];
         $this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
-        $this->col[] = ["label" => "Nama Kecamatan", "name" => "nama_kecamatan"];
+        $this->col[] = ["label" => "Nama Kelurahan", "name" => "nama_kelurahan"];
         $this->col[] = ["label" => "Dibuat Pada", "name" => "created_at", "callback" => function($row) {
             return $row->created_at ? date('d/m/Y H:i', strtotime($row->created_at)) : '-';
         }];
@@ -41,12 +41,12 @@ class AdminKecamatansController extends CBController {
         # START FORM DO NOT REMOVE THIS LINE
         $this->form = [];
         $this->form[] = [
-            'label'       => 'Nama Kecamatan',
-            'name'        => 'nama_kecamatan',
+            'label'       => 'Nama Kelurahan',
+            'name'        => 'nama_kelurahan',
             'type'        => 'text',
             'validation'  => 'required|string|min:2|max:100',
             'width'       => 'col-sm-8',
-            'placeholder' => 'Contoh: Kembangan, Palmerah, dsb.'
+            'placeholder' => 'Contoh: Meruya Selatan, Meruya Utara, Joglo, dsb.'
         ];
         # END FORM DO NOT REMOVE THIS LINE
 
@@ -57,3 +57,4 @@ class AdminKecamatansController extends CBController {
     }
 
 }
+

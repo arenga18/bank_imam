@@ -6627,7 +6627,7 @@ INSERT INTO `cms_moduls` (`id`, `name`, `icon`, `path`, `table_name`, `controlle
 (38, 'Transaksi BSI', 'fa fa-money', 'transactions_bsi', 'transactions_bsi', 'AdminTransactionsBsiController', 0, 0, '2024-08-14 11:02:18', NULL, NULL),
 (39, 'laporan_keuangan', 'fa fa-envelope-o', 'laporan_keuangan', 'laporan_keuangan', 'AdminLaporanKeuanganController', 0, 0, '2024-09-23 16:55:19', NULL, NULL),
 (40, 'Laporan Komposting', 'fa fa-bar-chart', 'laporan_komposting', 'laporan_komposting', 'AdminLaporanKompostingController', 0, 1, '2025-09-05 10:52:19', NULL, NULL),
-(41, 'Data Kecamatan', 'fa fa-map-marker', 'kecamatan', 'kecamatans', 'AdminKecamatansController', 0, 1, '2026-10-31 16:36:00', NULL, NULL);
+(41, 'Data Kelurahan', 'fa fa-map-marker', 'kelurahan', 'kelurahans', 'AdminKelurahansController', 0, 1, '2026-10-31 16:36:00', NULL, NULL);
 
 -- --------------------------------------------------------
 

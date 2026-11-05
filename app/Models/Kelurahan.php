@@ -6,15 +6,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Kecamatan extends Model
+class Kelurahan extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $table = 'kecamatans';
-    protected $fillable = ['nama_kecamatan'];
+    protected $table = 'kelurahans';
+    protected $fillable = ['nama_kelurahan'];
 
     public function bsuList()
     {
-        return $this->hasMany(BSU::class, 'kecamatan_id', 'id');
+        return $this->hasMany(BSU::class, 'kelurahan_id', 'id');
     }
 }
+

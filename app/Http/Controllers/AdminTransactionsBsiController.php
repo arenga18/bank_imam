@@ -35,7 +35,7 @@
 			$this->col[] = ["label" => "No", "callback_php" => '($row->index_number = (++$GLOBALS["index_number"]))'];
 			if (CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10])) {
 			    $this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
-			    $this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
+			    $this->col[] = ["label"=>"Kelurahan","name"=>"kelurahan_id","join"=>"kelurahans,nama_kelurahan"];
 			}
 			$this->col[] = ["label" => "Jenis Sampah", "name" => "sampah_id", "join" => "sampah,name"];
 			$this->col[] = ["label"=>"Berat Total","name"=>"total_weight"];
@@ -153,13 +153,14 @@
 
 			$this->index_statistic = array();
 
+		    $canFilterKelurahan = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10]);
 		    $adminId = CRUDBooster::myId();
             $filterColumn = Request::get('filter_column');
             
             // Inisialisasi query dengan join tabel terkait
             $profitSumQuery = DB::table('transactions_bsi')
                 ->join('cms_users', 'transactions_bsi.admin_id', '=', 'cms_users.id') // Join dengan tabel cms_users
-                ->leftJoin('kecamatans', 'transactions_bsi.kecamatan_id', '=', 'kecamatans.id')
+                ->leftJoin('kelurahans', 'transactions_bsi.kelurahan_id', '=', 'kelurahans.id')
                 ->join('sampah', 'transactions_bsi.sampah_id', '=', 'sampah.id'); // Join dengan tabel sampah
                 
             if (!empty( $filterColumn['transactions_bsi.periode']['value'])) {
@@ -171,13 +172,13 @@
                 $profitSumQuery->where('cms_users.name', 'like', '%' . $filterColumn['cms_users.name']['value'] . '%');
             }
 
-            // Filter Kecamatan (khusus Super Admin dan Admin)
-            if ($canFilterKecamatan) {
-                if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
-                    $profitSumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+            // Filter Kelurahan (khusus Super Admin dan Admin)
+            if ($canFilterKelurahan) {
+                if (!empty($filterColumn['kelurahans.nama_kelurahan']['value'])) {
+                    $profitSumQuery->where('kelurahans.nama_kelurahan', 'like', '%' . $filterColumn['kelurahans.nama_kelurahan']['value'] . '%');
                 }
-                if (!empty($filterColumn['transactions_bsi.kecamatan_id']['value'])) {
-                    $profitSumQuery->where('transactions_bsi.kecamatan_id', '=', $filterColumn['transactions_bsi.kecamatan_id']['value']);
+                if (!empty($filterColumn['transactions_bsi.kelurahan_id']['value'])) {
+                    $profitSumQuery->where('transactions_bsi.kelurahan_id', '=', $filterColumn['transactions_bsi.kelurahan_id']['value']);
                 }
             }
             
@@ -219,19 +220,19 @@
             
             // Query untuk menghitung total pembelian (buySum) dari tabel transactions
             $buySumQuery = DB::table('transactions')
-                ->leftJoin('kecamatans', 'transactions.kecamatan_id', '=', 'kecamatans.id');
+                ->leftJoin('kelurahans', 'transactions.kelurahan_id', '=', 'kelurahans.id');
             
             $periodeFilter = $filterColumn['transactions_bsi.periode']['value'] ?? null;
             if (!empty($periodeFilter)) {
                 $buySumQuery->where('transactions.periode', 'like', '%' . $periodeFilter . '%');
             }
 
-            if ($canFilterKecamatan) {
-                if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
-                    $buySumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+            if ($canFilterKelurahan) {
+                if (!empty($filterColumn['kelurahans.nama_kelurahan']['value'])) {
+                    $buySumQuery->where('kelurahans.nama_kelurahan', 'like', '%' . $filterColumn['kelurahans.nama_kelurahan']['value'] . '%');
                 }
-                if (!empty($filterColumn['transactions_bsi.kecamatan_id']['value'])) {
-                    $buySumQuery->where('transactions.kecamatan_id', '=', $filterColumn['transactions_bsi.kecamatan_id']['value']);
+                if (!empty($filterColumn['transactions_bsi.kelurahan_id']['value'])) {
+                    $buySumQuery->where('transactions.kelurahan_id', '=', $filterColumn['transactions_bsi.kelurahan_id']['value']);
                 }
             }
             
@@ -284,7 +285,7 @@
 	        | $this->pre_index_html = "<p>test</p>";
 	        |
 	        */
-	        $this->pre_index_html = $canFilterKecamatan ? view('admin.filter_kecamatan')->render() : null;
+	        $this->pre_index_html = $canFilterKelurahan ? view('admin.filter_kelurahan')->render() : null;
 	        
 	        
 	        
@@ -391,12 +392,12 @@
 	    |
 	    */
 	    public function hook_before_add(&$postdata) {        
-	        if (empty($postdata['kecamatan_id'])) {
+	        if (empty($postdata['kelurahan_id'])) {
 	            $adminId = $postdata['admin_id'] ?? CRUDBooster::myId();
 	            if (!empty($adminId)) {
 	                $bsu = DB::table('cms_users')->where('id', $adminId)->first();
-	                if ($bsu && !empty($bsu->kecamatan_id)) {
-	                    $postdata['kecamatan_id'] = $bsu->kecamatan_id;
+	                if ($bsu && !empty($bsu->kelurahan_id)) {
+	                    $postdata['kelurahan_id'] = $bsu->kelurahan_id;
 	                }
 	            }
 	        }
@@ -447,8 +448,8 @@
 	    public function hook_before_edit(&$postdata,$id) {        
 	        if (!empty($postdata['admin_id'])) {
 	            $bsu = DB::table('cms_users')->where('id', $postdata['admin_id'])->first();
-	            if ($bsu && !empty($bsu->kecamatan_id)) {
-	                $postdata['kecamatan_id'] = $bsu->kecamatan_id;
+	            if ($bsu && !empty($bsu->kelurahan_id)) {
+	                $postdata['kelurahan_id'] = $bsu->kelurahan_id;
 	            }
 	        }
 	    }

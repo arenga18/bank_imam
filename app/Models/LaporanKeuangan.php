@@ -12,9 +12,14 @@ class LaporanKeuangan extends Model
     protected $table = 'laporan_keuangan';
     protected $guarded = [];
 
+    public function kelurahan()
+    {
+        return $this->belongsTo(Kelurahan::class, 'kelurahan_id', 'id');
+    }
+
     public function kecamatan()
     {
-        return $this->belongsTo(Kecamatan::class, 'kecamatan_id', 'id');
+        return $this->kelurahan();
     }
 
     public function bsu()

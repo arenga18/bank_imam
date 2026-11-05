@@ -41,7 +41,7 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 		$this->col[] = ["label"=>"Nama User","name"=>"user_id","join"=>"users,username"];
 		if (CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10])) {
 			$this->col[] = ["label"=>"Nama BSU","name"=>"admin_id","join"=>"cms_users,name"];
-			$this->col[] = ["label"=>"Kecamatan","name"=>"kecamatan_id","join"=>"kecamatans,nama_kecamatan"];
+			$this->col[] = ["label"=>"Kelurahan","name"=>"kelurahan_id","join"=>"kelurahans,nama_kelurahan"];
 		}
 		$this->col[] = ["label"=>"Jenis Sampah","name"=>"sampah_id","join"=>"sampah,name"];
 		$this->col[] = ["label"=>"Harga per Kg","name"=>"price_per_kg", 'callback_php' => '"Rp. ".number_format($row->price_per_kg)'];
@@ -172,6 +172,7 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 	        */
 			$this->index_statistic = array();
 
+			$canFilterKelurahan = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array(CRUDBooster::myId(), [1, 10]);
 			$adminId = CRUDBooster::myId();
             $filterColumn = Request::get('filter_column');
             
@@ -179,7 +180,7 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
             $buySumQuery = DB::table('transactions')
                 ->join('users', 'transactions.user_id', '=', 'users.id') // Join dengan tabel users
                 ->join('cms_users', 'transactions.admin_id', '=', 'cms_users.id') // Join dengan tabel cms_users
-                ->leftJoin('kecamatans', 'transactions.kecamatan_id', '=', 'kecamatans.id')
+                ->leftJoin('kelurahans', 'transactions.kelurahan_id', '=', 'kelurahans.id')
                 ->join('sampah', 'transactions.sampah_id', '=', 'sampah.id'); // Join dengan tabel sampah
                 
             if (!empty( $filterColumn['transactions.periode']['value'])) {
@@ -196,13 +197,13 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
                 $buySumQuery->where('cms_users.name', 'like', '%' . $filterColumn['cms_users.name']['value'] . '%');
             }
 
-            // Filter Kecamatan (khusus Super Admin dan Admin)
-            if ($canFilterKecamatan) {
-                if (!empty($filterColumn['kecamatans.nama_kecamatan']['value'])) {
-                    $buySumQuery->where('kecamatans.nama_kecamatan', 'like', '%' . $filterColumn['kecamatans.nama_kecamatan']['value'] . '%');
+            // Filter Kelurahan (khusus Super Admin dan Admin)
+            if ($canFilterKelurahan) {
+                if (!empty($filterColumn['kelurahans.nama_kelurahan']['value'])) {
+                    $buySumQuery->where('kelurahans.nama_kelurahan', 'like', '%' . $filterColumn['kelurahans.nama_kelurahan']['value'] . '%');
                 }
-                if (!empty($filterColumn['transactions.kecamatan_id']['value'])) {
-                    $buySumQuery->where('transactions.kecamatan_id', '=', $filterColumn['transactions.kecamatan_id']['value']);
+                if (!empty($filterColumn['transactions.kelurahan_id']['value'])) {
+                    $buySumQuery->where('transactions.kelurahan_id', '=', $filterColumn['transactions.kelurahan_id']['value']);
                 }
             }
             
@@ -323,7 +324,7 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 	        | $this->pre_index_html = "<p>test</p>";
 	        |
 	        */
-		$this->pre_index_html = $canFilterKecamatan ? view('admin.filter_kecamatan')->render() : null;
+		$this->pre_index_html = $canFilterKelurahan ? view('admin.filter_kelurahan')->render() : null;
 
 
 
@@ -463,13 +464,13 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 	        }
 	    }
 
-	    // Auto-assign kecamatan_id dari BSU (cms_users)
-	    if (empty($postdata['kecamatan_id'])) {
+	    // Auto-assign kelurahan_id dari BSU (cms_users)
+	    if (empty($postdata['kelurahan_id'])) {
 	        $adminId = $postdata['admin_id'] ?? CRUDBooster::myId();
 	        if (!empty($adminId)) {
 	            $bsu = DB::table('cms_users')->where('id', $adminId)->first();
-	            if ($bsu && !empty($bsu->kecamatan_id)) {
-	                $postdata['kecamatan_id'] = $bsu->kecamatan_id;
+	            if ($bsu && !empty($bsu->kelurahan_id)) {
+	                $postdata['kelurahan_id'] = $bsu->kelurahan_id;
 	            }
 	        }
 	    }
@@ -538,8 +539,8 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 	{
 		if (!empty($postdata['admin_id'])) {
 			$bsu = DB::table('cms_users')->where('id', $postdata['admin_id'])->first();
-			if ($bsu && !empty($bsu->kecamatan_id)) {
-				$postdata['kecamatan_id'] = $bsu->kecamatan_id;
+			if ($bsu && !empty($bsu->kelurahan_id)) {
+				$postdata['kelurahan_id'] = $bsu->kelurahan_id;
 			}
 		}
 	}

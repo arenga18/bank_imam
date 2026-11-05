@@ -5,7 +5,7 @@ namespace App\Http\Controllers\UserApp;
 use App\Models\User;
 use App\Models\Point;
 use App\Models\BSU;
-use App\Models\Kecamatan;
+use App\Models\Kelurahan;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -15,19 +15,21 @@ class RegisterController extends Controller
 {
     public function index()
     {
-        $data_kecamatan = Kecamatan::orderBy('nama_kecamatan', 'asc')->get();
+        $data_kelurahan = Kelurahan::orderBy('nama_kelurahan', 'asc')->get();
+        $data_kecamatan = $data_kelurahan; // Backward compatibility for views
         $data_bsu = BSU::whereNotIn('id', [1, 10])
                        ->where('status', 'Active')
                        ->orderBy('name', 'asc')
                        ->get();
 
-        return view('user-app.register', compact('data_bsu', 'data_kecamatan'));
+        return view('user-app.register', compact('data_bsu', 'data_kelurahan', 'data_kecamatan'));
     }
 
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'kecamatan_id' => 'required|exists:kecamatans,id',
+            'kelurahan_id' => 'nullable|exists:kelurahans,id',
+            'kecamatan_id' => 'nullable',
             'cms_user_id' => 'required|exists:cms_users,id',
             'username' => 'required|max:255|unique:users',
             'email' => 'required|email|unique:users',
@@ -38,8 +40,8 @@ class RegisterController extends Controller
         
         $selectedBsuId = $request->input('cms_user_id');
 
-        // Remove kecamatan_id since it belongs to BSU (cms_users), not the users table directly
-        unset($validatedData['kecamatan_id']);
+        // Remove kelurahan_id/kecamatan_id since it belongs to BSU (cms_users), not the users table directly
+        unset($validatedData['kelurahan_id'], $validatedData['kecamatan_id']);
 
         $user = User::create($validatedData);
 

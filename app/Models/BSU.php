@@ -15,9 +15,13 @@ class BSU extends Model
     protected $keyType = 'int';
     public $timestamps = true; 
 
+    public function kelurahan()
+    {
+        return $this->belongsTo(Kelurahan::class, 'kelurahan_id', 'id');
+    }
+
     public function kecamatan()
     {
-        return $this->belongsTo(Kecamatan::class, 'kecamatan_id', 'id');
+        return $this->kelurahan();
     }
 }
-
