@@ -512,5 +512,175 @@
 
 	    //By the way, you can still create your own method in here... :) 
 
+		public function getAdd()
+		{
+			$this->cbLoader();
+			if (!CRUDBooster::isCreate() && $this->global_privilege == false || $this->button_add == false) {
+				CRUDBooster::insertLog(cbLang('log_try_add', ['module' => CRUDBooster::getCurrentModule()->name]));
+				CRUDBooster::redirect(CRUDBooster::adminPath(), cbLang("denied_access"));
+			}
+
+			$page_title = 'Tambah Transaksi BSI';
+			$page_icon  = 'fa fa-university';
+			$page_menu  = \Illuminate\Support\Facades\Route::getCurrentRoute() ? \Illuminate\Support\Facades\Route::getCurrentRoute()->getActionName() : '';
+			$command    = 'add';
+
+			$myId = CRUDBooster::myId();
+			$myPrivilege = CRUDBooster::myPrivilegeId();
+			$isSuper = CRUDBooster::isSuperadmin() || in_array($myPrivilege, [1, 2]) || in_array($myId, [1, 10]);
+
+			$bsuList = [];
+			if ($isSuper) {
+				$bsuList = DB::table('cms_users')
+					->select('id', 'name', 'email')
+					->orderBy('name', 'asc')
+					->get();
+
+				$sampahList = DB::table('sampah')
+					->select('id', 'name', 'admin_id', 'price_per_kg')
+					->orderBy('name', 'asc')
+					->get();
+			} else {
+				$sampahList = DB::table('sampah')
+					->where('admin_id', $myId)
+					->select('id', 'name', 'admin_id', 'price_per_kg')
+					->orderBy('name', 'asc')
+					->get();
+
+				if ($sampahList->isEmpty()) {
+					$sampahList = DB::table('sampah')
+						->select('id', 'name', 'admin_id', 'price_per_kg')
+						->orderBy('name', 'asc')
+						->get();
+				}
+			}
+
+			return view('admin.transactions_bsi.add', compact('page_title', 'page_icon', 'page_menu', 'command', 'isSuper', 'bsuList', 'sampahList', 'myId'));
+		}
+
+		public function postAddSave()
+		{
+			$this->cbLoader();
+			if (!CRUDBooster::isCreate() && $this->global_privilege == false) {
+				CRUDBooster::insertLog(cbLang('log_try_add_save', [
+					'name' => Request::input($this->title_field),
+					'module' => CRUDBooster::getCurrentModule()->name,
+				]));
+				CRUDBooster::redirect(CRUDBooster::adminPath(), cbLang("denied_access"));
+			}
+
+			$items   = request('items');
+			$myId    = CRUDBooster::myId();
+			$isSuper = CRUDBooster::isSuperadmin() || in_array(CRUDBooster::myPrivilegeId(), [1, 2]) || in_array($myId, [1, 10]);
+			
+			$adminId = $isSuper ? (int) request('admin_id') : $myId;
+			if (empty($adminId)) {
+				$adminId = $myId;
+			}
+
+			$periode = trim((string) request('periode'));
+
+			// Jika form multiple items dikirim
+			if (is_array($items) && count($items) > 0) {
+				if (empty($adminId)) {
+					return redirect()->back()->withInput()->with([
+						'message' => 'Silahkan pilih Nama BSU terlebih dahulu.',
+						'message_type' => 'warning'
+					]);
+				}
+				if (empty($periode)) {
+					return redirect()->back()->withInput()->with([
+						'message' => 'Silahkan isi Tanggal Transaksi / Periode.',
+						'message_type' => 'warning'
+					]);
+				}
+
+				$bsu = DB::table('cms_users')->where('id', $adminId)->first();
+				$kelurahanId = $bsu ? ($bsu->kelurahan_id ?? null) : null;
+
+				$totalIncomeSum = Transaction::where('periode', $periode)
+					->where('admin_id', $adminId)
+					->sum('total_income');
+
+				DB::beginTransaction();
+				try {
+					$totalAllWeight = 0;
+					$totalAllPrice  = 0;
+					$insertedCount  = 0;
+
+					foreach ($items as $item) {
+						$sampahId   = (int) ($item['sampah_id'] ?? 0);
+						$weight     = (float) str_replace(',', '.', ($item['total_weight'] ?? 0));
+						$hargaPerKg = (float) str_replace(['.', ','], ['', '.'], ($item['harga_per_kg'] ?? 0));
+
+						if ($sampahId <= 0 || $weight <= 0) {
+							continue;
+						}
+
+						$totalPrice = (int) round($weight * $hargaPerKg);
+						// Profit mengikuti formula hook_after_add: total_price - total_income_sum
+						$profit = ($totalIncomeSum > 0) ? ($totalPrice - $totalIncomeSum) : $totalPrice;
+
+						$dataBsi = [
+							'admin_id'     => $adminId,
+							'kelurahan_id' => $kelurahanId,
+							'sampah_id'    => $sampahId,
+							'total_weight' => $weight,
+							'harga_per_kg' => $hargaPerKg,
+							'total_price'  => $totalPrice,
+							'profit'       => $profit,
+							'periode'      => $periode,
+							'created_at'   => date('Y-m-d H:i:s'),
+							'updated_at'   => date('Y-m-d H:i:s'),
+						];
+
+						DB::table('transactions_bsi')->insert($dataBsi);
+
+						$totalAllWeight += $weight;
+						$totalAllPrice  += $totalPrice;
+						$insertedCount++;
+					}
+
+					if ($insertedCount === 0) {
+						DB::rollBack();
+						return redirect()->back()->withInput()->with([
+							'message' => 'Tidak ada item transaksi BSI yang valid (pastikan jenis sampah dan berat > 0 diisi).',
+							'message_type' => 'danger'
+						]);
+					}
+
+					DB::commit();
+
+					$bsuName = $bsu ? $bsu->name : "BSU #{$adminId}";
+					CRUDBooster::insertLog("Menambahkan {$insertedCount} transaksi penjualan sampah BSI untuk {$bsuName}");
+
+					$successMsg = "Berhasil menyimpan {$insertedCount} jenis sampah ke BSI untuk {$bsuName}. Total Berat: " . number_format($totalAllWeight, 2, ',', '.') . " kg & Total Penjualan: Rp " . number_format($totalAllPrice, 0, ',', '.') . ".";
+
+					$submitAction = request('submit');
+					if ($submitAction == 'Simpan & Tambah Lagi' || $submitAction == cbLang('button_save_more')) {
+						return redirect(CRUDBooster::mainpath('add'))->with([
+							'message' => $successMsg,
+							'message_type' => 'success'
+						]);
+					} else {
+						$returnUrl = request('return_url') ?: (request('ref_mainpath') ?: CRUDBooster::mainpath());
+						return redirect($returnUrl)->with([
+							'message' => $successMsg,
+							'message_type' => 'success'
+						]);
+					}
+
+				} catch (\Exception $e) {
+					DB::rollBack();
+					return redirect()->back()->withInput()->with([
+						'message' => 'Terjadi kesalahan saat menyimpan transaksi BSI: ' . $e->getMessage(),
+						'message_type' => 'danger'
+					]);
+				}
+			}
+
+			// Fallback ke default CRUDBooster
+			return parent::postAddSave();
+		}
 
 	}

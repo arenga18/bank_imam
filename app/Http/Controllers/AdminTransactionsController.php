@@ -386,6 +386,204 @@ class AdminTransactionsController extends \crocodicstudio\crudbooster\controller
 	    */
 		
 	
+	public function getAdd()
+	{
+		$this->cbLoader();
+		if (!CRUDBooster::isCreate() && $this->global_privilege == false || $this->button_add == false) {
+			CRUDBooster::insertLog(cbLang('log_try_add', ['module' => CRUDBooster::getCurrentModule()->name]));
+			CRUDBooster::redirect(CRUDBooster::adminPath(), cbLang("denied_access"));
+		}
+
+		$page_title = 'Tambah Tabungan Nasabah';
+		$page_icon  = 'fa fa-money';
+		$page_menu  = \Illuminate\Support\Facades\Route::getCurrentRoute() ? \Illuminate\Support\Facades\Route::getCurrentRoute()->getActionName() : '';
+		$command    = 'add';
+
+		$myId = CRUDBooster::myId();
+		$myPrivilege = CRUDBooster::myPrivilegeId();
+		$isSuper = CRUDBooster::isSuperadmin() || in_array($myPrivilege, [1, 2]) || in_array($myId, [1, 10]);
+
+		$usersQuery = DB::table('users')->select('id', 'username', 'email');
+		$sampahQuery = DB::table('sampah')->select('id', 'name', 'price_per_kg', 'poin_per_kg');
+
+		if (!$isSuper) {
+			$usersQuery->where('cms_user_id', $myId);
+			$sampahQuery->where('admin_id', $myId);
+		}
+
+		$users = $usersQuery->orderBy('username', 'asc')->get();
+		$sampahList = $sampahQuery->orderBy('name', 'asc')->get();
+
+		if ($sampahList->isEmpty()) {
+			$sampahList = DB::table('sampah')->select('id', 'name', 'price_per_kg', 'poin_per_kg')->orderBy('name', 'asc')->get();
+		}
+		if ($users->isEmpty() && $isSuper) {
+			$users = DB::table('users')->select('id', 'username', 'email')->orderBy('username', 'asc')->get();
+		}
+
+		return view('admin.transactions.add', compact('page_title', 'page_menu', 'command', 'users', 'sampahList'));
+	}
+
+	public function postAddSave()
+	{
+		$this->cbLoader();
+		if (!CRUDBooster::isCreate() && $this->global_privilege == false) {
+			CRUDBooster::insertLog(cbLang('log_try_add_save', [
+				'name' => Request::input($this->title_field),
+				'module' => CRUDBooster::getCurrentModule()->name,
+			]));
+			CRUDBooster::redirect(CRUDBooster::adminPath(), cbLang("denied_access"));
+		}
+
+		$userId  = (int) request('user_id');
+		$periode = trim((string) request('periode'));
+		$items   = request('items');
+
+		// Jika form multiple items dikirim
+		if (is_array($items) && count($items) > 0) {
+			if (empty($userId)) {
+				return redirect()->back()->withInput()->with([
+					'message' => 'Silahkan pilih Nama User terlebih dahulu.',
+					'message_type' => 'warning'
+				]);
+			}
+			if (empty($periode)) {
+				return redirect()->back()->withInput()->with([
+					'message' => 'Silahkan isi Periode transaksi.',
+					'message_type' => 'warning'
+				]);
+			}
+
+			$adminId = CRUDBooster::myId();
+			$bsu = DB::table('cms_users')->where('id', $adminId)->first();
+			$kelurahanId = $bsu ? ($bsu->kelurahan_id ?? null) : null;
+
+			// Jika admin saat ini tidak memiliki kelurahan_id (misal Super Admin), gunakan BSU nasabah
+			if (empty($kelurahanId) && !empty($userId)) {
+				$nasabah = DB::table('users')->where('id', $userId)->first();
+				if ($nasabah && !empty($nasabah->cms_user_id)) {
+					$nasabahBsu = DB::table('cms_users')->where('id', $nasabah->cms_user_id)->first();
+					if ($nasabahBsu) {
+						$adminId = $nasabahBsu->id;
+						$kelurahanId = $nasabahBsu->kelurahan_id ?? null;
+					}
+				}
+			}
+
+			DB::beginTransaction();
+			try {
+				$totalAllIncome = 0;
+				$totalAllPoints = 0;
+				$insertedCount  = 0;
+
+				foreach ($items as $item) {
+					$sampahId = (int) ($item['sampah_id'] ?? 0);
+					$weight   = (float) str_replace(',', '.', ($item['total_weight'] ?? 0));
+
+					if ($sampahId <= 0 || $weight <= 0) {
+						continue;
+					}
+
+					$sampah = DB::table('sampah')->where('id', $sampahId)->first();
+					if (!$sampah) {
+						continue;
+					}
+
+					$pricePerKg = (int) $sampah->price_per_kg;
+					$poinPerKg  = (int) $sampah->poin_per_kg;
+
+					$totalIncome   = (int) round($weight * $pricePerKg);
+					$pointReceived = (int) round($weight * $poinPerKg);
+
+					$transactionData = [
+						'user_id'        => $userId,
+						'admin_id'       => $adminId,
+						'kelurahan_id'   => $kelurahanId,
+						'sampah_id'      => $sampahId,
+						'price_per_kg'   => $pricePerKg,
+						'poin_per_kg'    => $poinPerKg,
+						'total_weight'   => $weight,
+						'total_income'   => $totalIncome,
+						'point_received' => $pointReceived,
+						'periode'        => $periode,
+						'created_at'     => date('Y-m-d H:i:s'),
+						'updated_at'     => date('Y-m-d H:i:s'),
+					];
+
+					DB::table('transactions')->insert($transactionData);
+
+					$totalAllIncome += $totalIncome;
+					$totalAllPoints += $pointReceived;
+					$insertedCount++;
+				}
+
+				if ($insertedCount === 0) {
+					DB::rollBack();
+					return redirect()->back()->withInput()->with([
+						'message' => 'Tidak ada item sampah yang valid (pastikan jenis sampah dan berat > 0 diisi).',
+						'message_type' => 'danger'
+					]);
+				}
+
+				// Update Saldo & Point Nasabah
+				$userPoint = Point::where('user_id', $userId)->first();
+				if ($userPoint) {
+					$userPoint->update([
+						'total_points' => $userPoint->total_points + $totalAllPoints
+					]);
+				} else {
+					Point::create([
+						'user_id'      => $userId,
+						'total_points' => $totalAllPoints
+					]);
+				}
+
+				$userSaldo = Saldo::where('user_id', $userId)->first();
+				if ($userSaldo) {
+					$userSaldo->update([
+						'total_saldo' => $userSaldo->total_saldo + $totalAllIncome
+					]);
+				} else {
+					Saldo::create([
+						'user_id'     => $userId,
+						'total_saldo' => $totalAllIncome
+					]);
+				}
+
+				DB::commit();
+
+				$userName = DB::table('users')->where('id', $userId)->value('username') ?? "Nasabah #{$userId}";
+				CRUDBooster::insertLog("Menambahkan {$insertedCount} transaksi tabungan sampah untuk {$userName}");
+
+				$successMsg = "Berhasil menyimpan {$insertedCount} jenis sampah untuk nasabah {$userName}. Total pendapatan: Rp " . number_format($totalAllIncome, 0, ',', '.') . " & Total poin: " . number_format($totalAllPoints, 0, ',', '.') . " Poin.";
+
+				$submitAction = request('submit');
+				if ($submitAction == 'Simpan & Tambah Lagi' || $submitAction == cbLang('button_save_more')) {
+					return redirect(CRUDBooster::mainpath('add'))->with([
+						'message' => $successMsg,
+						'message_type' => 'success'
+					]);
+				} else {
+					$returnUrl = request('return_url') ?: (request('ref_mainpath') ?: CRUDBooster::mainpath());
+					return redirect($returnUrl)->with([
+						'message' => $successMsg,
+						'message_type' => 'success'
+					]);
+				}
+
+			} catch (\Exception $e) {
+				DB::rollBack();
+				return redirect()->back()->withInput()->with([
+					'message' => 'Terjadi kesalahan saat menyimpan transaksi: ' . $e->getMessage(),
+					'message_type' => 'danger'
+				]);
+			}
+		}
+
+		// Fallback ke default postAddSave jika bukan request batch
+		return parent::postAddSave();
+	}
+
 	public function actionButtonSelected($id_selected, $button_name)
 	{
 	}
