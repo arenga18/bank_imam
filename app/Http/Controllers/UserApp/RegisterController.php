@@ -18,9 +18,9 @@ class RegisterController extends Controller
         $data_kelurahan = Kelurahan::orderBy('nama_kelurahan', 'asc')->get();
         $data_kecamatan = $data_kelurahan; // Backward compatibility for views
         $data_bsu = BSU::whereNotIn('id', [1, 10])
-                       ->where('status', 'Active')
-                       ->orderBy('name', 'asc')
-                       ->get();
+            ->where('status', 'Active')
+            ->orderBy('name', 'asc')
+            ->get();
 
         return view('user-app.register', compact('data_bsu', 'data_kelurahan', 'data_kecamatan'));
     }
@@ -37,7 +37,7 @@ class RegisterController extends Controller
         ]);
 
         $validatedData['password'] = Hash::make($validatedData['password']);
-        
+
         $selectedBsuId = $request->input('cms_user_id');
 
         // Remove kelurahan_id/kecamatan_id since it belongs to BSU (cms_users), not the users table directly

@@ -16,7 +16,7 @@ class TukarSaldoController extends Controller
     public function index()
     {
         $cmsUserId = auth()->user()->cms_user_id;
-        
+
         $barang = Reward::where('category', 'barang')
             ->where('admin_id', $cmsUserId)
             ->get();
@@ -26,7 +26,7 @@ class TukarSaldoController extends Controller
 
         $point = Point::where('user_id', auth()->user()->id)->first();
         $saldo = Saldo::where('user_id', auth()->user()->id)->first();
-        
+
         return view('user-app.tukar-poin.tukar-poin-page')->with([
             'barang' => $barang,
             'uang' => $uang,
@@ -37,7 +37,7 @@ class TukarSaldoController extends Controller
 
     public function show($id)
     {
-        $cmsUserId = auth()->user()->cms_user_id; 
+        $cmsUserId = auth()->user()->cms_user_id;
 
         $reward = Reward::where('id', $id)
             ->where('admin_id', $cmsUserId)
@@ -46,9 +46,9 @@ class TukarSaldoController extends Controller
         $saldo = Saldo::where('user_id', auth()->user()->id)->first();
 
         return view('user-app/tukar-saldo/reward')->with([
-            'reward' => $reward, 
+            'reward' => $reward,
             'point' => $point,
-            'saldo' => $saldo 
+            'saldo' => $saldo
         ]);
     }
 
@@ -69,7 +69,7 @@ class TukarSaldoController extends Controller
 
     public function confirm(Request $request, $id)
     {
-        $cmsUserId = auth()->user()->cms_user_id; 
+        $cmsUserId = auth()->user()->cms_user_id;
 
         $reward = Reward::where('id', $id)
             ->where('admin_id', $cmsUserId)
@@ -95,7 +95,7 @@ class TukarSaldoController extends Controller
 
     public function store(Request $request, $id)
     {
-        $cmsUserId = auth()->user()->cms_user_id; 
+        $cmsUserId = auth()->user()->cms_user_id;
 
         $reward = Reward::where('id', $id)
             ->where('admin_id', $cmsUserId)
@@ -103,7 +103,7 @@ class TukarSaldoController extends Controller
         $saldo = Saldo::where('user_id', auth()->user()->id)->firstOrFail();
         $selected_nominal = $request->input('selected_nominal');
 
-        
+
         if ($saldo->total_saldo >= $selected_nominal && $reward->stock >= 1) {
             $bsu = DB::table('cms_users')->where('id', $cmsUserId)->first();
             $kelurahanId = $bsu ? ($bsu->kelurahan_id ?? $bsu->kecamatan_id ?? null) : null;
