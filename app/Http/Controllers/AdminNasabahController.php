@@ -4,6 +4,7 @@
 	use Request;
 	use DB;
 	use CRUDBooster;
+	use Carbon\Carbon;
 
 	class AdminNasabahController extends \crocodicstudio\crudbooster\controllers\CBController {
 
@@ -37,9 +38,24 @@
 			$this->col[] = ["label"=>"Alamat","name"=>"address"];
 			$this->col[] = ["label"=>"No. Hp","name"=>"phone_number"];
 			$this->col[] = [
-				"label" => "Jumlah Saldo",
-				"name" => "(select coalesce(total_saldo,0) from saldo where saldo.user_id = users.id limit 1) as total_saldo",
-				"callback_php" => '"<strong class=\"text-success\">Rp " . number_format(($row->total_saldo ?: 0), 0, ",", ".") . "</strong>"'
+				"label" => "Total Transaksi (Rp)",
+				"name" => "(select coalesce(sum(total_income),0) from transactions where transactions.user_id = users.id) as total_transaksi",
+				"callback_php" => '"Rp " . number_format(($row->total_transaksi ?: 0), 0, ",", ".")'
+			];
+			$this->col[] = [
+				"label" => "Total Berat (kg)",
+				"name" => "(select coalesce(sum(total_weight),0) from transactions where transactions.user_id = users.id) as total_berat",
+				"callback_php" => 'number_format(($row->total_berat ?: 0), 2, ",", ".") . " kg"'
+			];
+			$this->col[] = [
+				"label" => "Transaksi Terakhir",
+				"name" => "(select max(created_at) from transactions where transactions.user_id = users.id) as transaksi_terakhir",
+				"callback_php" => '$row->transaksi_terakhir ? date("d/m/Y H:i", strtotime($row->transaksi_terakhir)) : "-"'
+			];
+			$this->col[] = [
+				"label" => "Aktivitas",
+				"name" => "(select max(created_at) from transactions where transactions.user_id = users.id) as aktivitas_terakhir",
+				"callback_php" => '\App\Http\Controllers\AdminNasabahController::formatAktivitas($row->aktivitas_terakhir)'
 			];
 			$this->col[] = ["label"=>"Foto","name"=>"picture","image"=>true];
 			
@@ -350,5 +366,26 @@
 
 	    //By the way, you can still create your own method in here... :) 
 
+		public static function formatAktivitas($transaksiTerakhir)
+		{
+			if (empty($transaksiTerakhir)) {
+				return '<span class="text-muted" style="font-style: italic;">Belum ada transaksi</span>';
+			}
+
+			$carbon = Carbon::parse($transaksiTerakhir);
+			$diffDays = $carbon->diffInDays(Carbon::now());
+			$diffHuman = $carbon->locale('id')->diffForHumans();
+
+			// Jika lebih dari 60 hari tidak aktif: warna merah
+			if ($diffDays > 60) {
+				return '<span style="color: #dd4b39; font-weight: 600;" title="' . date('d/m/Y H:i', strtotime($transaksiTerakhir)) . '"><i class="fa fa-circle" style="font-size: 8px; margin-right: 4px;"></i>' . $diffHuman . '</span>';
+			}
+			// Jika lebih dari 30 hari (31 - 60 hari): warna kuning / oranye
+			if ($diffDays > 30) {
+				return '<span style="color: #f39c12; font-weight: 600;" title="' . date('d/m/Y H:i', strtotime($transaksiTerakhir)) . '"><i class="fa fa-circle" style="font-size: 8px; margin-right: 4px;"></i>' . $diffHuman . '</span>';
+			}
+			// Jika 30 hari atau kurang: warna hijau (aktif)
+			return '<span style="color: #00a65a; font-weight: 600;" title="' . date('d/m/Y H:i', strtotime($transaksiTerakhir)) . '"><i class="fa fa-circle" style="font-size: 8px; margin-right: 4px;"></i>' . $diffHuman . '</span>';
+		}
 
 	}
