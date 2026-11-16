@@ -36,6 +36,11 @@
 			$this->col[] = ["label"=>"Email","name"=>"email"];
 			$this->col[] = ["label"=>"Alamat","name"=>"address"];
 			$this->col[] = ["label"=>"No. Hp","name"=>"phone_number"];
+			$this->col[] = [
+				"label" => "Jumlah Saldo",
+				"name" => "(select coalesce(total_saldo,0) from saldo where saldo.user_id = users.id limit 1) as total_saldo",
+				"callback_php" => '"<strong class=\"text-success\">Rp " . number_format(($row->total_saldo ?: 0), 0, ",", ".") . "</strong>"'
+			];
 			$this->col[] = ["label"=>"Foto","name"=>"picture","image"=>true];
 			
 			# END COLUMNS DO NOT REMOVE THIS LINE
