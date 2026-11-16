@@ -37,6 +37,7 @@
 			$this->col[] = ["label"=>"Email","name"=>"email"];
 			$this->col[] = ["label"=>"Alamat","name"=>"address"];
 			$this->col[] = ["label"=>"No. Hp","name"=>"phone_number"];
+			$this->col[] = ["label"=>"Foto","name"=>"picture","image"=>true];
 			$this->col[] = [
 				"label" => "Total Transaksi (Rp)",
 				"name" => "(select coalesce(sum(total_income),0) from transactions where transactions.user_id = users.id) as total_transaksi",
@@ -57,7 +58,6 @@
 				"name" => "(select max(created_at) from transactions where transactions.user_id = users.id) as aktivitas_terakhir",
 				"callback_php" => '\App\Http\Controllers\AdminNasabahController::formatAktivitas($row->aktivitas_terakhir)'
 			];
-			$this->col[] = ["label"=>"Foto","name"=>"picture","image"=>true];
 			
 			# END COLUMNS DO NOT REMOVE THIS LINE
 
