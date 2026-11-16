@@ -29,6 +29,7 @@ class AdminCmsUsersController extends CBController {
 		$this->col[] = array("label"=>"Privilege","name"=>"id_cms_privileges","join"=>"cms_privileges,name");
 		$this->col[] = array("label"=>"Kelurahan","name"=>"kelurahan_id","join"=>"kelurahans,nama_kelurahan");
 		$this->col[] = array("label"=>"Photo","name"=>"photo","image"=>1);		
+		$this->col[] = array("label"=>"No Whatsapp","name"=>"no_whatsapp");		
 		$this->col[] = array(
 			"label" => "Total Transaksi (Rp)",
 			"name" => "(select coalesce(sum(total_income),0) from transactions where transactions.admin_id = cms_users.id) as total_transaksi",
@@ -49,7 +50,6 @@ class AdminCmsUsersController extends CBController {
 			"name" => "(select max(created_at) from transactions where transactions.admin_id = cms_users.id) as aktivitas_terakhir",
 			"callback_php" => '\App\Http\Controllers\AdminCmsUsersController::formatAktivitas($row->aktivitas_terakhir)'
 		);
-		$this->col[] = array("label"=>"No Whatsapp","name"=>"no_whatsapp");		
 		$this->col[] = array("label"=>"Status","name"=>"status"); 
 		# END COLUMNS DO NOT REMOVE THIS LINE
 
