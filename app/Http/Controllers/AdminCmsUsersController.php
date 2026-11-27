@@ -28,6 +28,11 @@ class AdminCmsUsersController extends CBController {
 		$this->col[] = array("label"=>"Email","name"=>"email");
 		$this->col[] = array("label"=>"Privilege","name"=>"id_cms_privileges","join"=>"cms_privileges,name");
 		$this->col[] = array("label"=>"Kelurahan","name"=>"kelurahan_id","join"=>"kelurahans,nama_kelurahan");
+		$this->col[] = array(
+			"label" => "BSI Induk",
+			"name" => "(select bsi_u.name from cms_users bsi_u where bsi_u.id = cms_users.bsi_id) as bsi_induk",
+			"callback_php" => '$row->bsi_induk ?: "-"'
+		);
 		$this->col[] = array("label"=>"Photo","name"=>"photo","image"=>1);		
 		$this->col[] = array("label"=>"No Whatsapp","name"=>"no_whatsapp");		
 		$this->col[] = array(
@@ -60,6 +65,7 @@ class AdminCmsUsersController extends CBController {
 		$this->form[] = array("label"=>"No Whatsapp","name"=>"no_whatsapp");		
 		$this->form[] = array("label"=>"Photo","name"=>"photo","type"=>"upload","help"=>"Recommended resolution is 200x200px",'required'=>true,'validation'=>'required|image|max:1000','resize_width'=>90,'resize_height'=>90);
 		$this->form[] = array("label"=>"Status","name"=>"status","type"=>"select","dataenum"=>"Active;Inactive",'required'=>true);							
+		$bsiPrivId = (int) DB::table('cms_privileges')->where('name', 'BSI')->value('id');
 		$this->form[] = [
 			"label" => "Kelurahan",
 			"name" => "kelurahan_id",
@@ -69,12 +75,21 @@ class AdminCmsUsersController extends CBController {
 			"help" => "Khusus pemetaan wilayah BSU"
 		];
 		$this->form[] = [
+			"label" => "BSI Induk",
+			"name" => "bsi_id",
+			"type" => "select",
+			"datatable" => "cms_users,name",
+			"datatable_where" => $bsiPrivId > 0 ? "id_cms_privileges = " . $bsiPrivId : "1 = 0",
+			"required" => false,
+			"help" => "Khusus akun BSU: pilih BSI induk agar harga acuan & pengumuman mengikuti BSI tersebut"
+		];
+		$this->form[] = [
 			"label" => "Privilege",
 			"name" => "id_cms_privileges",
 			"type" => "select",
 			"datatable" => "cms_privileges,name",
 			'required' => true,
-			'datatable_where' => (CRUDBooster::myId() == 10) ? "id != 1 AND id != 2" : ""
+			'datatable_where' => (CRUDBooster::myId() == 10) ? "id != 1 AND id != 2 AND name != 'BSI'" : ""
 		];						
 		$this->form[] = array("label"=>"Password","name"=>"password","type"=>"password","help"=>"Please leave empty if not change");
 		$this->form[] = array("label"=>"Password Confirmation","name"=>"password_confirmation","type"=>"password","help"=>"Please leave empty if not change");
@@ -96,10 +111,13 @@ class AdminCmsUsersController extends CBController {
 						if ($('#form-group-kelurahan_id label .text-danger').length === 0) {
 							$('#form-group-kelurahan_id label').append(' <span class=\"text-danger\" title=\"Field ini wajib diisi\">*</span>');
 						}
+						$('#form-group-bsi_id').slideDown(200);
 					} else {
 						$('#form-group-kelurahan_id').slideUp(200);
 						$('#kelurahan_id').prop('required', false).val('');
 						$('#form-group-kelurahan_id label .text-danger').remove();
+						$('#form-group-bsi_id').slideUp(200);
+						$('#bsi_id').val('');
 					}
 				}
 
@@ -121,7 +139,7 @@ class AdminCmsUsersController extends CBController {
 		$this->button_show    = FALSE;			
 		$this->button_add     = FALSE;
 		$this->button_delete  = FALSE;	
-		$this->hide_form 	  = ['id_cms_privileges', 'kelurahan_id'];
+		$this->hide_form 	  = ['id_cms_privileges', 'kelurahan_id', 'bsi_id'];
 
 		$data['page_title'] = cbLang("label_button_profile");
 		$data['row']        = CRUDBooster::first('cms_users',CRUDBooster::myId());
@@ -130,21 +148,65 @@ class AdminCmsUsersController extends CBController {
 	}
 	public function hook_before_edit(&$postdata,$id) { 
 		unset($postdata['password_confirmation']);
+		$bsiPrivId = (int) DB::table('cms_privileges')->where('name', 'BSI')->value('id');
+		if (!CRUDBooster::isSuperadmin()) {
+			$targetPriv = (int) DB::table('cms_users')->where('id', $id)->value('id_cms_privileges');
+			$newPriv = isset($postdata['id_cms_privileges']) ? (int) $postdata['id_cms_privileges'] : 0;
+			if ($bsiPrivId > 0 && ($targetPriv === $bsiPrivId || $newPriv === $bsiPrivId)) {
+				CRUDBooster::redirect(CRUDBooster::mainpath(), trans('crudbooster.denied_access'));
+			}
+		}
 		if (isset($postdata['id_cms_privileges'])) {
 			$priv = DB::table('cms_privileges')->where('id', $postdata['id_cms_privileges'])->first();
 			if (!$priv || stripos($priv->name, 'BSU') === false) {
 				$postdata['kelurahan_id'] = null;
+				$postdata['bsi_id'] = null;
+			} else {
+				$postdata['bsi_id'] = $this->validasiBsiInduk($postdata['bsi_id'] ?? null, $bsiPrivId);
+				// Jika BSU pindah BSI induk, putuskan sambungan sampah yang mengacu ke BSI lama
+				$lamaBsiId = (int) DB::table('cms_users')->where('id', $id)->value('bsi_id');
+				$baruBsiId = (int) ($postdata['bsi_id'] ?? 0);
+				if ($lamaBsiId !== $baruBsiId) {
+					DB::table('sampah')
+						->where('admin_id', $id)
+						->whereNotNull('bsi_harga_id')
+						->whereIn('bsi_harga_id', function ($q) use ($baruBsiId) {
+							$q->select('id')->from('bsi_harga')->where('bsi_id', '!=', $baruBsiId);
+						})
+						->update(['bsi_harga_id' => null, 'margin_value' => 0, 'margin_type' => 'nominal', 'updated_at' => now()]);
+				}
 			}
 		}
 	}
 	public function hook_before_add(&$postdata) {      
 	    unset($postdata['password_confirmation']);
+		$bsiPrivId = (int) DB::table('cms_privileges')->where('name', 'BSI')->value('id');
+		if (!CRUDBooster::isSuperadmin() && isset($postdata['id_cms_privileges'])) {
+			if ($bsiPrivId > 0 && (int) $postdata['id_cms_privileges'] === $bsiPrivId) {
+				CRUDBooster::redirect(CRUDBooster::mainpath(), trans('crudbooster.denied_access'));
+			}
+		}
 		if (isset($postdata['id_cms_privileges'])) {
 			$priv = DB::table('cms_privileges')->where('id', $postdata['id_cms_privileges'])->first();
 			if (!$priv || stripos($priv->name, 'BSU') === false) {
 				$postdata['kelurahan_id'] = null;
+				$postdata['bsi_id'] = null;
+			} else {
+				$postdata['bsi_id'] = $this->validasiBsiInduk($postdata['bsi_id'] ?? null, $bsiPrivId);
 			}
 		}
+	}
+
+	private function validasiBsiInduk($bsiId, $bsiPrivId) {
+		$bsiId = (int) $bsiId;
+		if ($bsiId < 1 || $bsiPrivId < 1) {
+			return null;
+		}
+		$valid = DB::table('cms_users')
+			->where('id', $bsiId)
+			->where('id_cms_privileges', $bsiPrivId)
+			->exists();
+		return $valid ? $bsiId : null;
 	}
 	public function hook_query_index(&$query) {
 		$currentUserId = CRUDBooster::myId(); 
@@ -155,6 +217,10 @@ class AdminCmsUsersController extends CBController {
 
 		}elseif($currentUserId == 10) {
 			$query->where('cms_users.id', '!=', 1);
+			$bsiPrivId = (int) DB::table('cms_privileges')->where('name', 'BSI')->value('id');
+			if ($bsiPrivId > 0) {
+				$query->where('cms_users.id_cms_privileges', '!=', $bsiPrivId);
+			}
 		}
 	}
 

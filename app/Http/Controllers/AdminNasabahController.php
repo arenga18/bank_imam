@@ -54,6 +54,11 @@
 				"callback_php" => '$row->transaksi_terakhir ? date("d/m/Y H:i", strtotime($row->transaksi_terakhir)) : "-"'
 			];
 			$this->col[] = [
+				"label" => "Total Saldo",
+				"name" => "(select coalesce(sum(total_saldo),0) from saldo where saldo.user_id = users.id) as total_saldo",
+				"callback_php" => '"Rp " . number_format(($row->total_saldo ?: 0), 0, ",", ".")'
+			];
+			$this->col[] = [
 				"label" => "Aktivitas",
 				"name" => "(select max(created_at) from transactions where transactions.user_id = users.id) as aktivitas_terakhir",
 				"callback_php" => '\App\Http\Controllers\AdminNasabahController::formatAktivitas($row->aktivitas_terakhir)'
@@ -69,6 +74,25 @@
 			$this->form[] = ['label'=>'Alamat','name'=>'address','type'=>'text','validation'=>'required|min:1|max:255','width'=>'col-sm-10'];
 			$this->form[] = ['label'=>'No. HP','name'=>'phone_number','type'=>'number','validation'=>'required|numeric','width'=>'col-sm-10','placeholder'=>'You can only enter the number only'];
 			$this->form[] = ['label'=>'Foto','name'=>'picture','type'=>'upload','validation'=>'required|image|max:3000','width'=>'col-sm-10','help'=>'File types support : JPG, JPEG, PNG, GIF, BMP'];
+			if (in_array(CRUDBooster::getCurrentMethod(), ['getEdit', 'getDetail'])) {
+				$this->form[] = [
+					'label' => 'Total Saldo',
+					'name' => 'total_saldo',
+					'type' => 'text',
+					'width' => 'col-sm-10',
+					'readonly' => true,
+					'disabled' => true,
+					'exception' => true,
+					'help' => 'Total saldo dihitung otomatis dari transaksi dan penukaran saldo (tidak dapat diedit).',
+					'callback' => function ($row) {
+						$saldo = 0;
+						if ($row && isset($row->id)) {
+							$saldo = (int) DB::table('saldo')->where('user_id', $row->id)->sum('total_saldo');
+						}
+						return 'Rp ' . number_format($saldo, 0, ',', '.');
+					},
+				];
+			}
 			# END FORM DO NOT REMOVE THIS LINE
 
 			# OLD START FORM
@@ -297,8 +321,7 @@
 	    |
 	    */
 	    public function hook_before_add(&$postdata) {        
-	        //Your code here
-
+	        unset($postdata['total_saldo']);
 	    }
 
 	    /* 
@@ -322,8 +345,7 @@
 	    | 
 	    */
 	    public function hook_before_edit(&$postdata,$id) {        
-	        //Your code here
-
+	        unset($postdata['total_saldo']);
 	    }
 
 	    /* 

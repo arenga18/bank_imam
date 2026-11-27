@@ -18,8 +18,11 @@ class SampahController extends Controller
 
         $categories = SampahCategory::where('admin_id', $cms_user_id)->get();
 
-        $allSampah = Sampah::where('admin_id', $cms_user_id)
-            ->whereIn('category_id', $categories->pluck('id'))
+        $allSampah = Sampah::query()
+            ->leftJoin('bsi_harga', 'bsi_harga.id', '=', 'sampah.bsi_harga_id')
+            ->where('sampah.admin_id', $cms_user_id)
+            ->whereIn('sampah.category_id', $categories->pluck('id'))
+            ->select('sampah.*', 'bsi_harga.deskripsi as bsi_deskripsi')
             ->get()
             ->groupBy('category_id');
 
@@ -35,14 +38,16 @@ class SampahController extends Controller
     public function detail($id)
     {
         $sampah = Sampah::findOrFail($id);
-        $userId = auth()->user()->id;
-        $cmsUserId = auth()->user()->cms_user_id; 
 
         $admin = DB::table('cms_users')->where('id', $sampah->admin_id)->first();
+        $bsiDeskripsi = $sampah->bsi_harga_id
+            ? DB::table('bsi_harga')->where('id', $sampah->bsi_harga_id)->value('deskripsi')
+            : null;
 
         return view('user-app/detail-sampah')->with([
             'sampah' => $sampah,
-            'bsu' => $admin
+            'bsu' => $admin,
+            'bsiDeskripsi' => $bsiDeskripsi,
         ]);
     }
 }
