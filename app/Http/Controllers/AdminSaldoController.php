@@ -18,7 +18,7 @@
 			$this->button_bulk_action = true;
 			$this->button_action_style = "button_icon";
 			$this->button_add = true;
-			$this->button_edit = true;
+			$this->button_edit = false;
 			$this->button_delete = true;
 			$this->button_detail = true;
 			$this->button_show = true;
@@ -38,7 +38,17 @@
 			# START FORM DO NOT REMOVE THIS LINE
 			$this->form = [];
 			$this->form[] = ['label'=>'Nama User','name'=>'user_id','type'=>'select2','validation'=>'required|min:1|max:255','width'=>'col-sm-10','datatable'=>'users,username'];
-			$this->form[] = ['label'=>'Total Saldo','name'=>'total_saldo','type'=>'number','validation'=>'required|integer|min:0','width'=>'col-sm-10'];
+			$this->form[] = [
+				'label' => 'Total Saldo',
+				'name' => 'total_saldo',
+				'type' => 'number',
+				'validation' => 'integer|min:0',
+				'width' => 'col-sm-10',
+				'readonly' => true,
+				'disabled' => true,
+				'value' => 0,
+				'help' => 'Total saldo diperbarui otomatis dari transaksi dan penukaran saldo (tidak dapat diedit manual).'
+			];
 			# END FORM DO NOT REMOVE THIS LINE
 
 			# OLD START FORM
@@ -261,8 +271,7 @@
 	    |
 	    */
 	    public function hook_before_add(&$postdata) {        
-	        //Your code here
-
+	        $postdata['total_saldo'] = 0;
 	    }
 
 	    /* 
@@ -286,8 +295,7 @@
 	    | 
 	    */
 	    public function hook_before_edit(&$postdata,$id) {        
-	        //Your code here
-
+	        unset($postdata['total_saldo']);
 	    }
 
 	    /* 
@@ -330,5 +338,16 @@
 
 	    //By the way, you can still create your own method in here... :) 
 
+		public function postEditSave($id)
+		{
+			$this->cbLoader();
+			CRUDBooster::redirect(CRUDBooster::mainpath(), 'Data saldo tidak dapat diedit secara manual.', 'warning');
+		}
+
+		public function getUpdateSingle()
+		{
+			$this->cbLoader();
+			CRUDBooster::redirect(CRUDBooster::mainpath(), 'Data saldo tidak dapat diedit secara manual.', 'warning');
+		}
 
 	}
