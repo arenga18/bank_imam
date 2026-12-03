@@ -52,6 +52,7 @@ Route::middleware(['auth'])->group(function () {
 
     // PAGES
     Route::get('/settings', [HomeController::class, 'settings'])->name('settings');
+    Route::view('/tampilan', 'user-app.tampilan')->name('tampilan');
     Route::get('/kategori-sampah', [SampahController::class, 'index'])->name('index');
 
     // Tukar Poin -> Transaction
@@ -89,8 +90,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/nasabah/panduan', [PanduanNasabahController::class, 'index'])->name('nasabah.panduan');
     // Route::get('/pengelola/panduan', [PanduanPengelolaController::class, 'index'])->name('admin.panduan');
 
-
-
-
-
 });
+
+Route::view('/syarat-ketentuan', 'user-app.syarat-ketentuan')->name('syarat-ketentuan');
+Route::view('/tentang-kami', 'user-app.tentang-kami')->name('tentang-kami');

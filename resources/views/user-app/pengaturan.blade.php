@@ -45,7 +45,22 @@
             </div>
         </a>
 
-        <a href="{{ route('nasabah.panduan') }}" class="text-decoration-none">
+        <a href="{{ route('tampilan') }}" class="text-decoration-none d-block">
+            <div class="d-flex align-items-center justify-content-between px-4 py-3 rounded-3 bg-white shadow-sm" style="transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:40px; height:40px; background:#e0f2fe; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                        <i class="bi bi-sliders" style="font-size:18px; color:#0284c7;"></i>
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-semibold" style="font-size:14px; color:#1a1a2e;">Tampilan</p>
+                        <p class="mb-0" style="font-size:11px; color:#6b7280;">Ukuran huruf, ukuran ikon &amp; kontras warna</p>
+                    </div>
+                </div>
+                <i class="bi bi-chevron-right" style="font-size:14px; color:#9ca3af;"></i>
+            </div>
+        </a>
+
+        <a href="{{ route('nasabah.panduan') }}" class="text-decoration-none d-block">
             <div class="d-flex align-items-center justify-content-between px-4 py-3 rounded-3 bg-white shadow-sm" style="transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='translateY(0)'">
                 <div class="d-flex align-items-center gap-3">
                     <div style="width:40px; height:40px; background:#e8f0fe; border-radius:12px; display:flex; align-items:center; justify-content:center;">
@@ -57,25 +72,29 @@
             </div>
         </a>
 
-        <div class="d-flex align-items-center justify-content-between px-4 py-3 rounded-3 bg-white shadow-sm">
-            <div class="d-flex align-items-center gap-3">
-                <div style="width:40px; height:40px; background:#fff0e6; border-radius:12px; display:flex; align-items:center; justify-content:center;">
-                    <i class="bi bi-pencil-square" style="font-size:18px; color:#d07000;"></i>
+        <a href="{{ route('syarat-ketentuan') }}" class="text-decoration-none d-block">
+            <div class="d-flex align-items-center justify-content-between px-4 py-3 rounded-3 bg-white shadow-sm" style="transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:40px; height:40px; background:#fff0e6; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                        <i class="bi bi-pencil-square" style="font-size:18px; color:#d07000;"></i>
+                    </div>
+                    <p class="mb-0 fw-semibold" style="font-size:14px; color:#1a1a2e;">Syarat Dan Ketentuan</p>
                 </div>
-                <p class="mb-0 fw-semibold" style="font-size:14px; color:#1a1a2e;">Syarat Dan Ketentuan</p>
+                <i class="bi bi-chevron-right" style="font-size:14px; color:#9ca3af;"></i>
             </div>
-            <i class="bi bi-chevron-right" style="font-size:14px; color:#9ca3af;"></i>
-        </div>
+        </a>
 
-        <div class="d-flex align-items-center justify-content-between px-4 py-3 rounded-3 bg-white shadow-sm">
-            <div class="d-flex align-items-center gap-3">
-                <div style="width:40px; height:40px; background:#f3e8ff; border-radius:12px; display:flex; align-items:center; justify-content:center;">
-                    <i class="bi bi-shield-lock-fill" style="font-size:18px; color:#7c3aed;"></i>
+        <a href="{{ route('tentang-kami') }}" class="text-decoration-none d-block">
+            <div class="d-flex align-items-center justify-content-between px-4 py-3 rounded-3 bg-white shadow-sm" style="transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:40px; height:40px; background:#f3e8ff; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                        <i class="bi bi-shield-lock-fill" style="font-size:18px; color:#7c3aed;"></i>
+                    </div>
+                    <p class="mb-0 fw-semibold" style="font-size:14px; color:#1a1a2e;">Tentang Kami</p>
                 </div>
-                <p class="mb-0 fw-semibold" style="font-size:14px; color:#1a1a2e;">Tentang Kami</p>
+                <i class="bi bi-chevron-right" style="font-size:14px; color:#9ca3af;"></i>
             </div>
-            <i class="bi bi-chevron-right" style="font-size:14px; color:#9ca3af;"></i>
-        </div>
+        </a>
     </div>
 
     {{-- Logout — POST form untuk mencegah CSRF logout attack --}}

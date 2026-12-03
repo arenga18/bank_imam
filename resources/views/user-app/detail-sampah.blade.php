@@ -188,9 +188,14 @@
                 <h6 class="fw-bold m-0" style="font-size:14px; color:#1a1a2e;">Deskripsi & Karakteristik</h6>
             </div>
             
+            @php
+                $deskripsiTampil = trim((string) ($sampah->deskripsi ?? '')) !== ''
+                    ? trim((string) $sampah->deskripsi)
+                    : trim((string) ($bsiDeskripsi ?? ''));
+            @endphp
             <div style="font-size:13px; color:#4b5563; line-height:1.6;">
-                @if(!empty($sampah->deskripsi))
-                    <p class="m-0" style="white-space: pre-line;">{{ $sampah->deskripsi }}</p>
+                @if($deskripsiTampil !== '')
+                    <p class="m-0" style="white-space: pre-line;">{{ $deskripsiTampil }}</p>
                 @else
                     <p class="m-0 text-muted" style="font-style: italic;">
                         Sampah jenis <b>{{ $sampah->name }}</b> merupakan material yang siap didaur ulang oleh Bank Sampah untuk mendukung kelestarian lingkungan dan ekonomi sirkular.

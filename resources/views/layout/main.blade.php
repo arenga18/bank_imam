@@ -30,6 +30,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
     @yield('style')
+    @auth
+        <script>window.A11Y_NO_WIDGET = true;</script>
+        @include('partials.aksesibilitas')
+    @endauth
 </head>
 
 <body>

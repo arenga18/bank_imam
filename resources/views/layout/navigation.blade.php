@@ -3,7 +3,7 @@
     $isRewards = Request::is('tukar-poin*') || Request::is('tukar-saldo*') || Request::is('tukarPoin*') || Request::is('tukarSaldo*') || Request::is('reward*');
     $isKatalog = Request::is('kategori-sampah*') || Request::is('sampah*');
     $isEdukasi = Request::is('edukasi*') || Request::is('educational-news*');
-    $isProfil  = Request::is('settings*') || Request::is('profile*') || Request::is('history*') || Request::is('transaction*') || Request::is('nasabah/panduan*');
+    $isProfil  = Request::is('settings*') || Request::is('profile*') || Request::is('tampilan*') || Request::is('syarat-ketentuan*') || Request::is('tentang-kami*') || Request::is('history*') || Request::is('transaction*') || Request::is('nasabah/panduan*');
 @endphp
 
 {{-- ======================== MODERN BOTTOM NAVIGATION ======================== --}}
